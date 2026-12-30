@@ -120,7 +120,7 @@ Rscript R/models/intl_score.R
 python update.py
 ```
 
-This downloads new games, rebuilds the stats and scores, and opens the site. The first run downloads the whole season so far.
+This downloads new games, rebuilds the stats and scores, and opens the site. The first run downloads the whole season so far, which takes a few minutes.
 
 **Renew the big board:** add a file of rankings to `data/boards/` (the format is at the top of `py/consensus.py`), then:
 

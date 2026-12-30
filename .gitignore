@@ -51,7 +51,6 @@ R/models/nba_*.R
 R/models/build_models.R
 R/models/tests/
 py/cutout.swift
-py/draft.py
 py/lottery.py
 py/nba_now.py
 py/needs.py
