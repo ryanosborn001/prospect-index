@@ -122,7 +122,7 @@ function go(k) {
 // a player's own photo hangs where the painting would
 function portrait(us, tint, ini, who) { const m = V.player.querySelector(".a1 .im"); m.style.background = tint; m.innerHTML = `<i>${ini}</i>`; if (!us.length) return; const i = new Image(); let k = 0; i.alt = who; i.onload = () => m.classList.add("ok"); i.onerror = () => { if (us[++k]) i.src = us[k]; else i.remove(); }; m.classList.remove("ok"); i.className = "in"; i.src = us[0]; m.append(i); }
 
-window.WALL = { go, room: k => V[k].querySelector(".leaf,.mock"), portrait, wide: (k, on) => V[k].classList.toggle("wide", on), get now() { return now; } };
+window.WALL = { gilt, src, art: N, go, room: k => V[k].querySelector(".leaf,.mock"), portrait, wide: (k, on) => V[k].classList.toggle("wide", on), get now() { return now; } };
 window.WALLFLOW = { dark: true, disc: true, wall: go, room: k => V[k].querySelector(".mock"),
   order(m, q) { const L = k => V.order.querySelector(`[data-c=${k}] em`), n = phone ? 7 : 8; L("st").innerHTML = q.st.slice(0, n).map((t, i) => `<i>${i + 1}${q.logo(t)}</i>`).join(""); L("lo").innerHTML = q.top.map(t => `<i class="ball">${q.lite(t)}</i>`).join(""); pick.st = q.standings; pick.lo = q.lottery; },
 pool(i, n) { const out = i < 21, k = out ? i / 21 : (i - 21) / (n - 21), a = k * 6.283 - 1.57 + (out ? 0 : .2), r = out ? 1 : .77; return `left:calc(50% + min(39cqw,43cqh)*${(Math.cos(a) * r).toFixed(3)});top:calc(46% + min(50cqw,39cqh)*${(Math.sin(a) * r).toFixed(3)})`; },

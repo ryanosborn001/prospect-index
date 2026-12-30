@@ -466,7 +466,7 @@
   }
   function mine() {
     app.innerHTML = `${head("mine", "Saved in this browser.")}
-      <div class="toolbar">${field("myfind", MY.find, "Player or school")}<button type="button" class="ctl" id="mytier">Add tier</button><button type="button" class="ctl" id="mysave">Export</button><button type="button" class="ctl" id="myload">Import</button><input type="file" id="myfile" accept=".json,application/json" hidden><span class="count" id="mycount" role="status"></span></div>
+      <div class="toolbar">${field("myfind", MY.find, "Player or school")}<button type="button" class="ctl" id="mytier">Add tier</button><button type="button" class="ctl" id="myimg">Save as image</button><button type="button" class="ctl" id="mysave">Export</button><button type="button" class="ctl" id="myload">Import</button><input type="file" id="myfile" accept=".json,application/json" hidden><span class="count" id="mycount" role="status"></span></div>
       <div class="sheet" id="mylist"><table class="list my"><thead><tr><th class="grip"></th><th class="r rk">Rank</th><th class="who">Player</th><th class="x sch">School</th><th class="x pp">Pos</th><th class="x ss">Ht</th><th class="r x ss">Age</th><th class="r c-score">${tl("Score", TIP.score)}</th><th class="r x c-score">${tl("bScore", TIP.score2)}</th><th class="r x bb">Pts</th><th class="r x bb">Reb</th><th class="r x bb">Ast</th><th class="mv"></th></tr></thead><tbody id="mytb"></tbody></table></div>`;
     const el = id => document.getElementById(id), say = t => { el("mycount").textContent = t; }, tb = el("mytb"), wrap = el("mylist"), rows = myRows();
     let tail = [];   // rows still to come
@@ -545,6 +545,8 @@
     tb.ondragstart = e => e.preventDefault();
     el("myfind").oninput = e => { MY.find = e.target.value; draw(); };
     el("mysave").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ board: "2027 prospects", order: MY.order, tiers: MY.tiers.map(t => ({ name: t.name, at: t.at })) }, null, 1)], { type: "application/json" })); a.download = "my-2027-board.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+    el("myimg").onclick = () => SHARE.open(n => ({ draw: SHARE.board, title: "My 2027 draft board", alt: `My 2027 draft board, top ${n}`, file: `my-2027-board-top-${n}.png`,
+      rows: MY.order.slice(0, n).flatMap((k, i) => { const p = byKey[k]; return [...MY.tiers.flatMap((t, j) => t.at === i && (MY.tiers[j + 1]?.at ?? MY.order.length) > i ? [{ head: tName(j) }] : []), { n: i + 1, name: p.name, school: p.school || "", pos: p.pos && p.pos !== "–" ? p.pos : "" }]; }) }), [14, 30, 60].map(n => [n, `Top ${n}`]), 30);
     // a new tier starts at the player nearest the middle of the window; its name is ready to type
     el("mytier").onclick = () => { if (MY.find) { MY.find = el("myfind").value = ""; draw(); } const id = "tier:" + MY.nt++, S = seqOf(); let at = 0;
       if (MY.tiers.length) { const all = [...tb.rows].filter(r => !isT(r.dataset.k)), in2 = all.filter(r => !isT(S[S.indexOf(r.dataset.k) - 1] || "")), L = in2.length ? in2 : all, gapTo = r => Math.abs(r.getBoundingClientRect().top - (roof() + floor()) / 2); at = S.indexOf(L.reduce((a, r) => gapTo(r) < gapTo(a) ? r : a).dataset.k); }

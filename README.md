@@ -32,10 +32,10 @@ Both project the same thing: a player's **best three seasons in a row in the NBA
 
 ## What's on the site
 
-- **Mock draft:** current standings or a random lottery (the new 3-2-1 lottery, with every traded pick going to the team that owns it), one or two rounds, for one team or all of them. The other teams pick by the big board, the Score, the bScore or your own board.
+- **Mock draft:** current standings or a random lottery (the new 3-2-1 lottery, with every traded pick going to the team that owns it), one or two rounds, for one team or all of them. The other teams pick by the big board, the Score, the bScore or your own board. A finished draft saves as an image to share.
 - **Prospects:** the whole class in one table, simple or detailed. Each player has a page with his Score, range, star and bust chances, strengths and weaknesses, shot chart, game log and the past picks most like him. Two to four players can be compared side by side.
 - **Past drafts:** every college pick since 2016 and 30 overseas picks, with the Score each would have had on draft night and what he became. **Redraft** a class using only what was known then, and see how your picks, the real draft and the Score turned out.
-- **My board:** your own ranking with tiers, by dragging. Saved in your browser, and it can be used in the mock draft.
+- **My board:** your own ranking with tiers, by dragging. Saved in your browser, and it can be used in the mock draft or saved as a framed poster.
 - **How it works:** the method, the tests and the board sources.
 
 | | |
