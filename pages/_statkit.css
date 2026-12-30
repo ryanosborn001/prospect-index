@@ -1,0 +1,13 @@
+/* shared by Table, Similar and Model lab: a short title, the search box with a list, the blue and orange shades */
+:root:has(.pg-stats, .pg-similar, .pg-lab) .band { height: 176px; } :root:has(.pg-stats, .pg-similar, .pg-lab) .band :is(.glyph, .ln.h) { display: none; } :root:has(.pg-stats, .pg-similar, .pg-lab) .band h1 { font-size: 56px; padding: 0; } :root:has(.pg-stats, .pg-similar, .pg-lab) .band .lede { padding-top: 8px; font-size: 16px; }
+:root { --hi: #2456f0; --lo: #e0703f; --q1: 11%; --q2: 21%; --q3: 32%; --q4: 44%; } :root[data-theme="dark"] { --hi: #3d6bff; --lo: #d9632b; --q1: 18%; --q2: 31%; --q3: 44%; --q4: 57%; }
+@media (max-width: 760px) {
+  :root:has(.pg-stats, .pg-similar, .pg-lab) .band { height: 138px; } :root:has(.pg-stats, .pg-similar, .pg-lab) .band h1 { font-size: 38px; } :root:has(.pg-stats, .pg-similar, .pg-lab) .band .lede { font-size: 14.500px; }
+}
+:is(.pg-stats, .pg-similar, .pg-lab) {
+.u1 { --bg: color-mix(in srgb, var(--hi) var(--q1), var(--page)); } .u2 { --bg: color-mix(in srgb, var(--hi) var(--q2), var(--page)); } .u3 { --bg: color-mix(in srgb, var(--hi) var(--q3), var(--page)); } .u4 { --bg: color-mix(in srgb, var(--hi) var(--q4), var(--page)); }
+.d1 { --bg: color-mix(in srgb, var(--lo) var(--q1), var(--page)); } .d2 { --bg: color-mix(in srgb, var(--lo) var(--q2), var(--page)); } .d3 { --bg: color-mix(in srgb, var(--lo) var(--q3), var(--page)); } .d4 { --bg: color-mix(in srgb, var(--lo) var(--q4), var(--page)); }
+.combo { position: relative; } .combo .ctl { width: 100%; font-weight: 400; } .combo-l { position: absolute; z-index: 45; top: calc(100% + 5px); left: 0; min-width: 100%; max-height: 320px; overflow: auto; overscroll-behavior: contain; padding: 5px; background: var(--sheet); border: 1px solid var(--line-2); border-radius: 10px; box-shadow: var(--shade); }
+.combo-l [role="option"] { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; padding: 8px 10px; border-radius: 6px; font-size: 14px; white-space: nowrap; cursor: pointer; } .combo-l [aria-selected="true"], .combo-l [role="option"]:hover { background: var(--soft); } .combo-l small { color: var(--ink-2); } .combo-l p { padding: 8px 10px; font-size: 14px; color: var(--ink-2); }
+@media (max-width: 760px) { .combo .ctl { font-size: 16px; } .combo-l { max-width: calc(100vw - 32px); } .combo-l [role="option"] { white-space: normal; } }
+}
