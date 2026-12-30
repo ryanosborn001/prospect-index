@@ -8,7 +8,7 @@ Every prospect for the 2027 NBA draft, **scored out of 100 by what past picks wi
 
 - **177 prospects** (165 college, 12 overseas), with scores from every Division I game this season up to 29 December 2026
 - **Tested on eight past drafts the model never saw** (2016 to 2023): the version with the big board ranks a class better than the NBA's own draft order did (rank correlation 0.51 against 0.46)
-- **559 past picks since 2016** scored the same way, next to what they became, with a redraft game for each class
+- **626 past picks since 2016** scored the same way, next to what they became, with a redraft game for each class
 - **One big board from nine**: public boards and mock drafts from the two weeks before New Year, averaged
 
 ## The two numbers
@@ -34,7 +34,7 @@ Both project the same thing: a player's **best three seasons in a row in the NBA
 
 - **Mock draft:** current standings or a random lottery (the new 3-2-1 lottery, with every traded pick going to the team that owns it), one or two rounds, for one team or all of them. The other teams pick by the big board, the Score, the bScore or your own board. A finished draft saves as an image to share.
 - **Prospects:** the whole class in one table, simple or detailed. Each player has a page with his Score, range, star and bust chances, strengths and weaknesses, shot chart, game log and the past picks most like him. Two to four players can be compared side by side.
-- **Past drafts:** every college pick since 2016 and 30 overseas picks, with the Score each would have had on draft night and what he became. **Redraft** a class using only what was known then, and see how your picks, the real draft and the Score turned out.
+- **Past drafts:** every college pick since 2016 and 97 overseas picks, with the Score each would have had on draft night and what he became. **Redraft** a class using only what was known then, and see how your picks, the real draft and the Score turned out.
 - **My board:** your own ranking with tiers, by dragging. Saved in your browser, and it can be used in the mock draft or saved as a framed poster.
 - **How it works:** the method, the tests and the board sources.
 
@@ -68,10 +68,10 @@ Both project the same thing: a player's **best three seasons in a row in the NBA
 - A player missing from a list is placed just past its end.
 - Left out: sites that only blend other boards (they would count twice), boards made from stats alone (the Score already has the stats) and fan votes.
 
-**8. Overseas players** (`R/models/intl_score.R`, `py/intl_leagues.py`). There are too few past overseas picks to train a model on, so it learns from college players and is checked on overseas ones.
-- **Competition counts.** The gap between leagues is measured from clubs that play in two at once: the same team's average margin at home and in Europe. A player's stats are then converted to what they would be against college teams.
-- Traits that set Luka Dončić and Victor Wembanyama apart are included as things any player can have: scoring a lot very young, and passing or blocking shots at unusual height. How much they matter is learned from college players.
-- Their Scores as they would have been on draft night: Dončić 91, Wembanyama 85.
+**8. Overseas players** (`R/models/intl_score.R`, `py/intl_leagues.py`, `py/intl_home.py`). There are too few past overseas picks to train a model on, so it learns from college players and is checked on overseas ones: 102 picks from 2013 to 2023, on their home-league and European games in the season before the draft.
+- **Competition counts.** The gap between leagues is measured from clubs that play in two at once: the same team's average margin at home and in Europe. A player's stats are then converted to what they would be against college teams. Leagues with no clubs in Europe (China, Brazil, Argentina) and lower divisions can't be measured this way, so they are set by judgement below the easiest measured league.
+- Traits that set Luka Dončić and Victor Wembanyama apart are included as things any player can have: scoring a lot very young, and passing or blocking shots at unusual height. How much they matter is learned from college players, and nothing counts for more than it did for the most extreme college pick.
+- Their Scores as they would have been on draft night: Wembanyama 95, Dončić 85, Bitadze 67.
 
 **9. The mock draft** (`site/mock.js`, `pages/_draftkit.js`). The NBA's 2027 rules: 16 teams, 37 lottery balls, all 16 picks drawn, with the limits on falling and repeat top picks. Without those limits, its odds match the NBA's published table.
 
@@ -98,7 +98,7 @@ Every past pick is scored by models that never saw his draft class: one class is
 - **It's early.** Fourteen college games is a small sample.
 - **Highly rated freshmen are underrated by stats alone.** Those picked in the top five have beaten their Score by about 1.2 DPM on average. That is the main reason for the bScore.
 - **Wingspan, medicals and shot creation aren't in it.**
-- **Overseas scores are a rough guide.** Leagues outside the EuroLeague and EuroCup weren't in the test, and past picks are listed only if they had 100 minutes in those two.
+- **Overseas scores are a rough guide.** On the 102 past picks they rank players about as well as draft order did, not better (rank correlation 0.59 against 0.63). A few picks have no usable stats from their draft season, Giannis Antetokounmpo among them, so they aren't scored.
 - **Pick ownership is entered by hand** (correct on 24 December 2026) and needs an edit after a trade.
 
 ## Running it
@@ -163,7 +163,7 @@ site/                          the site itself, published by GitHub Pages
 - College and NBA stats, rosters, draft history and headshots: ESPN's public data.
 - NBA ratings: [DARKO](https://www.darko.app/), by Kostya Medvedovsky and Andrew Patton.
 - Possession files behind the college lineup ratings: [SportsDataverse](https://www.sportsdataverse.org/) (CC BY 4.0).
-- Overseas stats and portraits: EuroLeague and EuroCup, ABA League, NBL, FIBA, Nanterre 92 and the league sites named in `data/intl/`.
+- Overseas stats and portraits: EuroLeague and EuroCup, ABA League, Global Sports Archive, published season totals, NBL, FIBA, Nanterre 92 and the league sites named in `data/intl/`.
 - Big board: the nine publications above, each linked on the site's How it works page.
 - Paintings: Wikimedia Commons, credited on the wall.
 - School and team logos are trademarks of their owners, used only to identify them.

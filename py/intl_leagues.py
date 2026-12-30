@@ -28,6 +28,7 @@ class Tables(HTMLParser):
     def handle_data(s, d):
         if s.cell is not None and not s.skip: s.cell.append(d)
 STOP = set("bc kk cb club basket basketball baloncesto pallacanestro sad b c de the of team as sporting real telekom red".split())
+RIVAL = {"maccabi", "hapoel", "bnei", "ironi", "partizan", "crvena", "fmp", "besiktas", "galatasaray", "fenerbahce", "darussafaka"}   # a word that tells clubs of one city apart
 def words(n): n = unicodedata.normalize("NFD", n).encode("ascii", "ignore").decode().lower(); return {w for w in re.sub("[^a-z0-9 ]", " ", n).split() if len(w) > 2 and w not in STOP}
 def table(page):
     try: h = cached(re.sub(r"\W+", "_", page), "https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({"action": "parse", "page": page, "prop": "text", "format": "json", "redirects": 1}))["parse"]["text"]["*"]
@@ -52,18 +53,21 @@ def euro(c, y):
         for t, m in ((a, d), (b, -d)): M.setdefault(t["club"]["name"], []).append(m)
     return {k: (st.mean(v), len(v)) for k, v in M.items()}
 if __name__ == "__main__":
-    LG = {"ACB": ["{} ACB season"], "France": ["{} LNB Pro A season", "{} LNB Élite season", "{} Pro A season"], "Italy": ["{} LBA season"], "ABA": ["{} ABA League First Division", "{} ABA League season"]}
+    LG = {"ACB": ["{} ACB season"], "France": ["{} LNB Pro A season", "{} LNB Élite season", "{} Pro A season"], "Italy": ["{} LBA season"], "ABA": ["{} ABA League First Division", "{} ABA League season"],
+          "Germany": ["{} Basketball Bundesliga"], "Turkey": ["{} Basketbol Süper Ligi"], "Israel": ["{} Israeli Basketball Premier League"], "Lithuania": ["{} LKL season"], "Greece": ["{} Greek Basket League", "{} Greek Basketball League"]}
     X = {}
     for y in range(2018, 2026):
         if y == 2019: continue
         s = f"{y}–{str(y + 1)[2:]}"; E = {c: euro(c, y) for c in "EU"}
         for l, P in LG.items():
             D = next((t for t in (table(p.format(s)) for p in P) if t), {})
-            for n, (m, k) in D.items():
-                for c in "EU":
-                    hit = [(len(words(n) & words(q)), q) for q in E[c]]; b, q = max(hit)
-                    if b: X.setdefault((l, c), []).append((E[c][q][0] - m, y, n, q, min(k, E[c][q][1])))
+            for c in "EU":   # each club once: the closest name on both sides, and most of the shorter name has to match (Maccabi, Tel Aviv and Istanbul are in many)
+                sim = {(n, q): len(words(n) & words(q)) / max(1, min(len(words(n)), len(words(q)))) + .01 * len(words(n) & words(q)) for n in D for q in E[c]}
+                for (n, q), v in sim.items():
+                    if v > .6 and v >= max(sim[n, z] for z in E[c]) and v >= max(sim[z, q] for z in D) and sum(sim[z, q] == v for z in D) == 1 and not (words(n) ^ words(q)) & RIVAL:
+                        m, k = D[n]; X.setdefault((l, c), []).append((E[c][q][0] - m, y, n, q, min(k, E[c][q][1])))
     rows = []
     for (l, c), v in sorted(X.items()): d = [a[0] for a in v]; sd = st.stdev(d) if len(d) > 1 else 0; rows.append({"league": l, "against": c, "n": len(d), "gap": round(st.mean(d), 2), "se": round(sd / len(d) ** .5, 2)}); print(rows[-1])
-    for k in (("ACB", "E"), ("France", "U")): print(k, [(y, a, b, round(d, 1)) for d, y, a, b, _ in X.get(k, [])][:14])
+    if os.environ.get("SHOW"):
+        for k, v in sorted(X.items()): print(k, sorted({(a, b) for _, _, a, b, _ in v}))
     w = csv.DictWriter(open(os.path.join(ROOT, "data", "intl", "league_levels.csv"), "w", newline="", encoding="utf8"), rows[0]); w.writeheader(); w.writerows(rows)
