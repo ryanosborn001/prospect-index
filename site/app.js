@@ -77,7 +77,7 @@
   const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
   const AGE_EST = new Set([].concat(D.meta.age_est || []));  // no published birth date: the board median for his class (py/board150.py)
   const ageOf = p => AGE_EST.has(p.name) && !p.past ? tl("~" + fx(p.age), "Estimate: birth date not published. Median age of his class on this board.") : fx(p.age);
-  const pkey = p => p.name, byKey = Object.fromEntries(P.map(p => [pkey(p), p]));
+  const pkey = p => p.name, byKey = Object.assign(Object.create(null), Object.fromEntries(P.map(p => [pkey(p), p])));
   // saved order, minus players no longer listed, with new players slotted in at their big-board rank
   function reconcile(saved) {
     const L = [...new Set(saved || [])].filter(k => byKey[k]), have = new Set(L);
@@ -88,7 +88,7 @@
   const MY = { order: reconcile(savedOrder()), saved: !!savedOrder(), on: false, find: "", ok: true };
   const myRank = p => MY.order.indexOf(pkey(p)) + 1;
   const stampRanks = () => MY.order.forEach((k, i) => { byKey[k].shown = MY.on ? i + 1 : byKey[k].rank; });
-  function saveOrder(o) { MY.order = o; MY.saved = true; MY.ok = LS.set("pb-myboard", o); stampRanks(); }
+  function saveOrder(o) { MY.order = o; MY.saved = true; MY.ok = LS.set("pb-myboard", o); LS.set("pb-edited", 1); stampRanks(); window.ACCOUNT.touch("board"); }
   // ESPN Analytics' consensus top 60 (espn60.js): loaded into My board once; everyone else keeps his place below it
   const EL = window.ESPN60;
   if (EL && LS.get("pb-espn60") !== EL.version) {
@@ -112,11 +112,17 @@
   loadT(cleanT(LS.get("pb-mytiers")) || T0.map((at, i) => ({ id: "tier:" + i, name: "", at })));
   const seqOf = () => { const S = []; let j = 0; MY.order.forEach((k, i) => { while (j < MY.tiers.length && MY.tiers[j].at <= i) S.push(MY.tiers[j++].id); S.push(k); }); while (j < MY.tiers.length) S.push(MY.tiers[j++].id); return S; };
   const tName = i => MY.tiers[i].name.trim() || "Tier " + (i + 1), tierAt = i => { let t = -1; MY.tiers.forEach((x, j) => { if (x.at <= i) t = j; }); return t; };
-  const keepTiers = () => LS.set("pb-mytiers", MY.tiers.map((t, i) => ({ name: t.name, at: t.at, k: t.at < (MY.tiers[i + 1]?.at ?? MY.order.length) ? MY.order[t.at] : undefined })));
+  const keepTiers = () => LS.set("pb-mytiers", MY.tiers.map((t, i) => ({ name: t.name, at: t.at, k: t.at < (MY.tiers[i + 1]?.at ?? MY.order.length) ? MY.order[t.at] : undefined }))), tiersDone = ok => { window.ACCOUNT.touch("tiers"); return ok; };
   function saveSeq(S) {   // the first heading always stays on top
     const h = S.findIndex(isT); if (h > 0) S.unshift(...S.splice(h, 1)); const by = new Map(MY.tiers.map(t => [t.id, t])), o = []; MY.tiers = S.flatMap(x => { if (isT(x)) return [{ ...by.get(x), at: o.length }]; o.push(x); return []; });
-    saveOrder(o); MY.ok = keepTiers() && MY.ok; }
+    saveOrder(o); MY.ok = tiersDone(keepTiers()) && MY.ok; }
   stampRanks();
+  // for account.js: the saved board has changed, so read it again. Not while a row is being dragged or typed in
+  const starting = () => { const top = (window.MYTOP || { order: [] }).order.filter(k => byKey[k]); return top.every((k, i) => MY.order[i] === k); };
+  window.BOARD = { edited: () => MY.saved && (!!LS.get("pb-edited") || !starting()), reload() {
+    if (document.body.classList.contains("dragging-row") || document.activeElement && document.activeElement.closest("#mytb input")) return setTimeout(BOARD.reload, 1500);
+    MY.order = reconcile(savedOrder()); MY.saved = !!savedOrder(); loadT(cleanT(LS.get("pb-mytiers")) || T0.map((at, i) => ({ id: "tier:" + i, name: "", at }))); stampRanks(); if (window.MOCK) MOCK.refresh();
+    if (WALL.now === "mine" && lastPage) { const y = hall().scrollTop; route(y); } } };
 
   // ---------------- icons and small pieces
   const svg = (w, h, d, c = "") => `<svg${c ? ` class="${c}"` : ""} width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -145,7 +151,7 @@
   window.PBok = im => { done.add(im.getAttribute("src")); if (im.parentNode) im.parentNode.classList.add("ok"); };
   window.PBmiss = im => { gone.add(im.getAttribute("src")); const n = im.dataset.next; if (n) { im.removeAttribute("data-next"); im.src = n; } else im.remove(); };
   const logoU = (i, v, s = 60) => `https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/${v}/${i}.png&h=${s}&w=${s}`;
-  const mark = (i, lazy) => `<span class="tmk">${i ? ["500", "500-dark"].map((v, k) => `<img class="${k ? "dk" : "lt"}" src="${logoU(i, v)}"${k ? ` data-next="${logoU(i, "500")}"` : ""} alt="" width="22" height="22" decoding="sync"${lazy ? ` loading="lazy"` : ""} onerror="PBmiss(this)">`).join("") : ""}</span>`;
+  const mark = (i, lazy) => `<span class="tmk">${i ? ["500", "500-dark"].map((v, k) => `<img class="${k ? "dk" : "lt"}" src="${logoU(i, v)}"${k ? ` data-next="${logoU(i, "500")}"` : ""} alt="" width="22" height="22" decoding="sync"${lazy ? ` loading="lazy"` : ""} data-pic="logo">`).join("") : ""}</span>`;
   // the school colour behind a photo, darkened if white wouldn't read on it
   const lum = c => { const f = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; };
   const tint = i => { const h = (SCH[i] || {}).color; let c = h ? [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)) : [74, 80, 86]; while (1.05 / (lum(c) + .05) < 4.6) c = c.map(v => Math.floor(v * .94)); if (lum(c) < .012) c = c.map(v => v + 30); return `rgb(${c.join(",")})`; };
@@ -307,7 +313,7 @@
   let shut = false, had = [];
   function tray() {
     const b = document.getElementById("tray"); if (!b) return; const L = F.cmp.map(k => byAddr.get(k)).filter(Boolean), n = L.length; b.hidden = !n || !now27(); if (b.hidden) { had = []; b.innerHTML = ""; return; }
-    const pic = p => { const u = face(p)[0]; return `<span class="pic"><i>${esc(p.name.split(" ").map(w => w[0]).slice(0, 2).join(""))}</i>${u ? `<img src="${u}" alt="" onload="PBok(this)" onerror="PBmiss(this)">` : ""}</span>`; };
+    const pic = p => { const u = face(p)[0]; return `<span class="pic"><i>${esc(p.name.split(" ").map(w => w[0]).slice(0, 2).join(""))}</i>${u ? `<img src="${u}" alt="" data-pic="face">` : ""}</span>`; };
     const row = ([l, k, f, max, low]) => {
       const V = L.map(p => p[k] ?? null), T = V.map(v => v == null ? "–" : f(v)), ok = V.filter(v => v != null), top = ok.length > 1 && new Set(T.filter((t, i) => V[i] != null)).size > 1 ? f((low ? Math.min : Math.max)(...ok)) : null;
       return `<tr><th scope="row">${l}</th>${V.map((v, i) => `<td${v != null && T[i] === top ? ` class="best"` : ""}><span>${T[i]}</span><i><u style="width:${v == null ? 0 : Math.max(3, Math.min(100, v / max * 100))}%"></u></i></td>`).join("")}</tr>`;
@@ -424,7 +430,7 @@
     const rank = k => { if (p[k] == null) return "–"; const v = cl.filter(x => x[k] != null); return `${nth(1 + v.filter(x => x[k] > p[k]).length)} of ${v.length}`; };
     const pct = (k, dir) => pctOf(p, k, dir);
     const us = face(p), ini = `<i aria-hidden="true">${esc(initials(p.name))}</i>`;
-    const shot = us.length ? `${ini}<img src="${us[0]}"${us[1] ? ` data-next="${us[1]}"` : ""} alt="${esc(p.name)}" decoding="sync" onload="PBok(this)" onerror="PBmiss(this)">` : ini;
+    const shot = us.length ? `${ini}<img src="${us[0]}"${us[1] ? ` data-next="${us[1]}"` : ""} alt="${esc(p.name)}" decoding="sync" data-pic="face">` : ini;
     const fact = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : "";
     const facts = [fact(AB ? "Club" : "School", p.school && `${p.sid ? mark(p.sid) : ""}${esc(p.school)}`), fact("Position", p.pos !== "–" && `${esc(p.pos)}${p.role ? `, ${esc(p.role.replace(/ · /g, ", ").toLowerCase())}` : ""}`), fact("Height", p.ht ? esc(p.ht) : AB && AB.ht && esc(AB.ht)), AB ? fact("Weight", AB.wt && AB.wt + " lb") + fact("Nationality", AB.nat && esc(AB.nat.split(" (")[0])) : "", fact("Age", p.age != null && `${ageOf(p)} on draft night`),
       p.past ? fact("Drafted", `${p.draft}, pick ${p.pick}`) : fact("Class", p.cls), p.past ? "" : fact("Big board", p.rank > NB ? "Not ranked" : "#" + p.rank + (BD.p[p.name] ? `<small class="dim"> ${BD.p[p.name][0]} of ${BD.src.length} boards, ${BD.p[p.name][1] === BD.p[p.name][2] ? "all" : "from"} ${BD.p[p.name][1]}${BD.p[p.name][1] === BD.p[p.name][2] ? "" : " to " + BD.p[p.name][2]}</small>` : "")), p.past || !MY.saved ? "" : fact("My board", "#" + myRank(p) + (MY.tiers.length ? `, ${esc(tName(tierAt(myRank(p) - 1)))}` : ""))].join("");
@@ -480,7 +486,7 @@
     return MR.set(phone.matches, new Map([...t.rows].map(r => [r.dataset.k, r]))).get(phone.matches);
   }
   function mine() {
-    app.innerHTML = `${head("mine", "Saved in this browser.")}
+    app.innerHTML = `${head("mine", `<span data-kept>${window.ACCOUNT.where()}</span>`)}
       <div class="toolbar">${field("myfind", MY.find, "Player or school")}<button type="button" class="ctl" id="mytier">Add tier</button><button type="button" class="ctl" id="myimg">Save as image</button><button type="button" class="ctl" id="mysave">Export</button><button type="button" class="ctl" id="myload">Import</button><input type="file" id="myfile" accept=".json,application/json" hidden><span class="count" id="mycount" role="status"></span></div>
       <div class="sheet" id="mylist"><table class="list my"><thead><tr><th class="grip"></th><th class="r rk">Rank</th><th class="who">Player</th><th class="x sch">School</th><th class="x pp">Pos</th><th class="x ss">Ht</th><th class="r x ss">Age</th><th class="r c-score">${tl("Score", TIP.score)}</th><th class="r x c-score">${tl("bScore", TIP.score2)}</th><th class="r x bb">Pts</th><th class="r x bb">Reb</th><th class="r x bb">Ast</th><th class="mv"></th></tr></thead><tbody id="mytb"></tbody></table></div>`;
     const el = id => document.getElementById(id), say = t => { el("mycount").textContent = t; }, tb = el("mytb"), wrap = el("mylist"), rows = myRows();
@@ -516,7 +522,7 @@
       if (i === T.length - 1) { if (v < n) T.push({ id: "tier:" + MY.nt++, name: "", at: v }); } else { T[i + 1].at = v; for (let j = i + 2; j < T.length; j++) T[j].at = Math.min(n, Math.max(T[j].at, T[j - 1].at + 1)); }
       commit(seqOf(), () => `${tName(i)} is now ${T[i].at + 1} to ${v}`, id); };
     const dropTier = id => { const i = MY.tiers.findIndex(t => t.id === id), n = tName(i); commit(seqOf().filter(x => x !== id), `${n} removed`); };
-    tb.oninput = e => { if (!e.target.matches(".tname")) return; MY.tiers.find(t => t.id === keyOf(e)).name = e.target.value; say(keepTiers() ? "Saved" : "Not saved: browser storage blocked. Use Export."); };
+    tb.oninput = e => { if (!e.target.matches(".tname")) return; MY.tiers.find(t => t.id === keyOf(e)).name = e.target.value; say(tiersDone(keepTiers()) ? "Saved" : "Not saved: browser storage blocked. Use Export."); };
     tb.onclick = e => { if (e.target.closest(".tdel")) return dropTier(keyOf(e)); const z = e.target.closest("[data-e]"); if (z) { const id = keyOf(e), i = MY.tiers.findIndex(t => t.id === id); endTier(id, (MY.tiers[i + 1]?.at ?? MY.order.length) + +z.dataset.e); if (!z.disabled) z.focus({ preventScroll: true }); return; } const b = e.target.closest("button[data-d]"); if (!b) return; const k = keyOf(e), d = +b.dataset.d; put(k, seqOf().indexOf(k) + d); if (!b.disabled) b.focus({ preventScroll: true }); };
     tb.onchange = e => { if (e.target.matches(".tend")) { const v = parseInt(e.target.value, 10); return v ? endTier(keyOf(e), v) : draw(); } if (!e.target.matches(".rankin")) return; const v = parseInt(e.target.value, 10); if (!v) return draw(); const k = keyOf(e); shift(k, v - 1); rowOf(k).scrollIntoView({ block: "center" }); };
     tb.onkeydown = e => { if (e.key === "Enter" && e.target.matches(".rankin,.tname,.tend")) e.target.blur(); };
@@ -596,7 +602,7 @@
       ${tests.length ? `<section><h2>Validation</h2>${spec([["Design", "2016 to 2023 classes, each scored by models that never saw it"], ["Score", verdict], N3(SM.rho2) && ["bScore", `Clearly ahead of the board alone, probably ahead of draft order`]])}<table class="mini tests"><thead><tr><th></th><th class="r">${tl("Rank r", "Mean rank correlation with NBA outcome within a class. 1 perfect, 0 chance.")}</th><th class="r">${tl("Top ten", `Mean actual ${RT} of the ten players ranked highest in each class.`)}</th></tr></thead><tbody>${tests.map(t => `<tr><td>${esc(t.name)}</td><td class="r">${fx(t.rank, 2)}</td><td class="r ${cls(t.top10)}">${sg(t.top10)}</td></tr>`).join("")}</tbody></table>${extra("tested")}</section>` : ""}
       <section><h2>Limitations</h2>${spec([SM.early && ["Early season", `On December stats rank r is ${fx(SM.dec, 2)}, and ${fx(SM.dec2, 2)} with the final board. December scores typically move ${fx(SM.early.miss)} points by April`], ["Scouted freshmen", "Freshmen picked in the top five have beaten the stats-only Score by 1.2 DPM on average (24 players, 2016 to 2022)"], ["Small samples", `Under ${M.small} minutes: much less stable`], ["Not modelled", "Wingspan, medicals, shot creation"], ["Overseas", `Scored by a simpler model of box-score stats, age and height, adjusted for how hard each league is. Checked on ${IS.n} past picks (rank r ${fx(IS.rank, 2)}). Past picks are listed if their club minutes before the draft could be found (100 or more). G League and high-school picks are not`]])}${extra("limits")}</section>
       <section><h2>Big board</h2>${spec([["Method", `Average place on ${BD.src.length} public boards and mock drafts from the 14 days to ${fmtDate(BD.date)}. High places count for more, and a player missing from a list is placed just past its end`], ["Left out", "Sites that only blend other boards, boards made from stats alone, fan votes"]])}<table class="mini tests"><thead><tr><th>Source</th><th class="r">Players</th><th class="r">Date</th></tr></thead><tbody>${BD.src.map(s => `<tr><td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>, ${s.kind === "mock" ? "mock draft" : "big board"}</td><td class="r">${s.n}</td><td class="r">${fmtDate(s.date)}</td></tr>`).join("")}</tbody></table></section>
-      <section><h2>College data</h2>${spec([["Source", `${M.games.toLocaleString()} Division I games through ${fmtDate(M.through)}, box score and play-by-play`], ["BPM", "Per 100 above Division I average; team total = schedule-adjusted margin"], ["Padding", "250 minutes at the BPM expected from team net rating and minutes per game. Site BPM only; the Score pads separately"], ["Age adjustment", `BPM moved to age ${M.target_age}`]])}</section></div>`;
+      <section><h2>College data</h2>${spec([["Source", `${M.games.toLocaleString()} Division I games through ${fmtDate(M.through)}, box score and play-by-play`], ["BPM", "Per 100 above Division I average; team total = schedule-adjusted margin"], ["Padding", "250 minutes at the BPM expected from team net rating and minutes per game. Site BPM only; the Score pads separately"], ["Age adjustment", `BPM moved to age ${M.target_age}`]])}</section></div><p class="by">Created by Ryan Osborn <a href="privacy.html">Privacy</a></p>`;
   }
 
   // ---------------- search (button, "/" or Cmd/Ctrl+K)

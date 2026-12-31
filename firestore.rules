@@ -1,0 +1,15 @@
+rules_version = '2';
+// Each person can read, write and delete one document: their own. Nobody can list accounts or open anyone else's.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      function own() { return request.auth != null && request.auth.uid == uid && request.auth.token.firebase.sign_in_provider == 'google.com'; }
+      function text(k, most) { return !(k in request.resource.data) || (request.resource.data[k] is string && request.resource.data[k].size() <= most); }
+      allow get, delete: if own();
+      allow create, update: if own()
+        && request.resource.data.keys().hasOnly(['v', 'updated', 'board', 'tiers', 'redrafts', 'mocks'])
+        && request.resource.data.v == 1 && request.resource.data.updated == request.time
+        && text('board', 20000) && text('tiers', 10000) && text('redrafts', 80000) && text('mocks', 100000);
+    }
+  }
+}

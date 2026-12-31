@@ -26,7 +26,7 @@ const VIEW = {
     { n: "ballet", p: "38% 50%", F: [73.5, 21, 18.5, 67], k: 5, f: 32, go: "#/board", t: "Prospects", s: 42 },
     { n: "zola", p: "50% 30%", F: [16.8, 9, 11.2, 29], k: 4, f: 16, go: "#/past", t: "Past drafts", s: 25 },
     { n: "paris", p: "75% 50%", F: [-8, -13, 21, 47], k: 1, f: 36 },
-    { n: "sunrise", p: "60% 85%", F: [73, -22, 23, 36], k: 2, f: 25 },
+    { n: "sunrise", p: "60% 85%", F: [73, -22, 23, 36], k: 2, f: 25, ro: 1 },
     { n: "terrace", p: "30% 60%", F: [95.5, 30, 17, 54], k: 0, f: 24 },
     { n: "lilies", p: "50% 40%", F: [34, 91, 22, 33], k: 2, f: 22 }],
   order: [
@@ -96,10 +96,12 @@ const show = i => (i.decode ? i.decode() : Promise.resolve()).catch(() => {}).th
 function feed() { while (busy < 3 && Q.length) { const i = Q.shift(); busy++; const n = i.dataset.n; let t = 0; const end = ok => { if (!ok && t < 5) { t++; return setTimeout(() => { i.src = t % 2 ? old(n) : src(n, 960); }, 400 * t); } i.onload = i.onerror = null; busy--; if (ok) show(i); feed(); }; i.onload = () => end(1); i.onerror = () => end(0); i.src = src(n, BIG.test(n) && !phone && !i.dataset.s ? 1280 : 960); } }
 const first = k => { const L = [k, ...NEAR[k]], at = i => { const p = L.indexOf(i.closest(".vw").dataset.v); return p < 0 ? 9 : p; }; Q.sort((a, b) => at(a) - at(b)); feed(); };
 
+// Ryan Osborn's signature, painted into the corner of one picture
+const RYAN = `<svg class="ro" viewBox="40 8 198 136" role="img" aria-label="Signed RO"><path d="M52 138C60 104 70 66 82 30M44 48C62 22 112 8 122 32C130 54 98 76 74 80C92 84 100 108 118 122C138 136 150 108 156 86C164 54 192 34 210 50C228 68 214 112 186 122C160 130 148 104 160 78C170 56 196 46 232 52"/></svg>`;
 const piece = q => {
   const go = q.t, e = document.createElement(q.go ? "a" : go ? "button" : "div"), set = (k, v) => e.style.setProperty(k, v); e.className = `pc ${q.at || "free"}${go ? " bt" : ""}`; e.dataset.k = q.k || 0; e.dataset.n = q.n; if (q.id) e.dataset.c = q.id; set("--f", (phone ? Math.max(12, q.f * .5) : q.f || 24) + "px");
   if (q.F) ["--fx", "--fy", "--fw", "--fh"].forEach((k, i) => set(k, q.F[i] + "%")); if (q.s) set("--t", `clamp(${q.s * .6}px,${(q.s / 14.4).toFixed(2)}vw,${q.s * 1.3}px)`);
-  e.innerHTML = `<canvas class="fr"></canvas><span class="im">${q.n ? `<img alt="" data-n="${q.n}"${q.F && q.F[2] < 24 && !go ? ` data-s="1"` : ""} style="object-position:${q.p || "50% 50%"}" draggable="false">` : ""}${go ? `<span class="lab"><b>${q.t}</b>${q.id ? "<em></em>" : ""}</span>` : ""}</span>`;
+  e.innerHTML = `<canvas class="fr"></canvas><span class="im">${q.n ? `<img alt="" data-n="${q.n}"${q.F && q.F[2] < 24 && !go ? ` data-s="1"` : ""} style="object-position:${q.p || "50% 50%"}" draggable="false">` : ""}${go ? `<span class="lab"><b>${q.t}</b>${q.id ? "<em></em>" : ""}</span>` : ""}${q.ro ? RYAN : ""}</span>`;
   if (q.n) Q.push(e.querySelector("img")); if (q.go) { e.href = q.go; e.draggable = false; } if (q.id) e.onclick = () => pick[q.id](); if (go) e.onfocus = () => name(q.n);
   RO.observe(e); return e; };
 
