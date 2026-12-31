@@ -103,7 +103,7 @@ function stepDraft(m) {
   function filter() { const f = fold(find.trim()); let n = 0; R.forEach((r, id) => { const p = by[id], h = taken.has(id) || set.pos && p.grp !== set.pos || f && !p.key.includes(f); r.hidden = !!h; if (!h) n++; }); $("#none").hidden = n > 0; }
   const slot = i => { const s = d.slots[i], x = d.picks[i], me = set.mine.has(s.tm), now = d.started && i === d.picks.length; return `<li data-i="${i}" class="${now ? "now " : ""}${me ? "me " : ""}${x ? "" : "wait"}"${onlyMine && !me ? " hidden" : ""}><span class="n">${s.n}</span>${(O.disc && now ? lite : logo)(s.tm)}${x ? `<span class="ph">${pic(x)}</span>` : ""}<b>${x ? esc(x.name) : now ? "On the clock" : T[s.tm].name}<small>${x ? `${esc(x.pos || "")}, ${esc(x.school || "")}` : now ? T[s.tm].name : s.from !== s.tm ? `from ${T[s.from].name}` : ""}</small></b>${x ? `<em>${num(x.score)}</em>` : ""}</li>`; };
   function board() { slots.innerHTML = d.slots.map((_, i) => (i === 30 ? `<li class="rd">Second round</li>` : "") + slot(i)).join(""); }
-  const see = () => { const r = $(".now", slots); if (r && !slots.matches(":hover")) slots.scrollTo({ top: r.offsetTop - slots.offsetTop - slots.clientHeight * .35, behavior: rm ? "auto" : "smooth" }); };
+  const see = () => { const r = $(".now", slots); if (r && !slots.matches(":hover")) slots.scrollTo({ top: r.offsetTop - slots.clientHeight * .35, behavior: rm ? "auto" : "smooth" }); };
   function head() {
     wrap.classList.toggle("turn", turn()); wrap.classList.toggle("setup", !d.started); $$(".take", list).forEach(b => { b.disabled = !turn(); });
     if (!d.started) { const own = owners(), at = d.slots.filter(s => set.mine.has(s.tm)).map(s => s.n), allOn = set.all; face.classList.toggle("all", allOn);
