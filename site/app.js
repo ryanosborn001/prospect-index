@@ -464,7 +464,7 @@
       ${map ? `<section><h2>Shot chart</h2>${map}</section>` : ""}
       ${p.min == null ? "" : statBox()}
       ${p.ov ? "" : comps(p, AB)}
-      ${parts ? `<details class="full"><summary>Full detail</summary>${parts}</details>` : ""}
+      ${parts}
       </article>`;
   }
 
