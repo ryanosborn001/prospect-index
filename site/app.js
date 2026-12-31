@@ -8,7 +8,7 @@
   const phone = matchMedia("(max-width: 760px)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
   const PAST = S.past || [], CLASSES = (S.classes || []).slice().sort((a, b) => a.draft - b.draft), FIRST = SM.first || 2016;
 
-  const TT0 = { board: "Prospects", mine: "My board", compare: "Compare", about: "How it works", pool: "Past players", redo: "Redraft a class" };
+  const TT0 = { board: "Prospects", mine: "My board", compare: "Compare", about: "How it works", pool: "Past players", record: "The Score against the draft" };
   const head = (k, text) => `<header class="band"><h1>${TT0[k]}</h1>${text ? `<p class="lede">${text}</p>` : ""}</header>`;
 
   // ---------------- formatting
@@ -453,7 +453,7 @@
     const log = !(p.log || []).length ? "" : `<section><h2>Games</h2><div class="scroll"><table class="log"><thead><tr>${["Date", "Opponent", "Min", "Pts", "FG", "3P", "FT", "Reb", "Ast", "Stl", "Blk", "TO"].map((h, i) => `<th class="${i > 1 ? "r" : ""}">${h}</th>`).join("")}</tr></thead><tbody>${p.log.slice().reverse().map(x => `<tr><td>${fmtDate(x.d)}</td><td>${x.h === -1 ? "at " : ""}${esc(x.opp)}${x.h === 0 ? " (neutral)" : ""}</td>${[x.min ?? "–", x.pts, `${x.fgm}-${x.fga}`, `${x.tpm}-${x.tpa}`, `${x.ftm}-${x.fta}`, x.reb, x.ast, x.stl, x.blk, x.tov].map(v => `<td class="r">${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`;
     const parts = p.min == null || AB ? "" : (none ? "" : `<div class="cols2">${W.length ? `<section><h2>${tl("Score drivers", "Points of Score added or removed, against the average draftee.")}</h2>${bars(W, 1)}</section>` : ""}
         ${tbl("College BPM", row("Offence", "obpm_p") + row("Defence", "dbpm_p") + row("BPM", "bpm_p", TIP.bpm, "sum") + (ls ? `<tr><td>${tl("Last season's BPM", `${ls.g} games, ${ls.min.toLocaleString()} minutes, ${ls.school}.`)}</td><td class="r ${cls(ls.bpm)}">${sg(ls.bpm)}</td><td></td></tr>` : "") + row("Age adjustment", "age_bonus") + row("Age-adjusted BPM", "bpm_aa_p", TIP.bpm_aa, "sum") + row("Unpadded BPM", "bpm", TIP.bpm_raw))}</div>`) + log;
-    const back = from.startsWith("draft") ? "Mock draft" : p.past ? from.startsWith("past/") ? "Redraft" : "Past players" : from.startsWith("scout/") ? (pgOf(from.split("/")[1]) || {}).name || "Prospects" : TT0[from] || "Prospects";
+    const back = from.startsWith("draft") ? "Mock draft" : p.past ? from.startsWith("past/model") ? "Score against the draft" : "Past players" : from.startsWith("scout/") ? (pgOf(from.split("/")[1]) || {}).name || "Prospects" : TT0[from] || "Prospects";
     const map = !p.past && window.SHOTMAP ? window.SHOTMAP(KIT, p) : "", skill = p.min == null || AB ? "" : skills(p, pct, ex);
     WALL.portrait(us, tint(p.sid), esc(initials(p.name)), p.name);
     app.innerHTML = `<article class="profile"><a class="back" href="#/${esc(p.past && !/^(board\/|draft|past\/)/.test(from) ? "board/" + p.draft : from)}">${I.back}${esc(back)}</a>
@@ -634,8 +634,8 @@
     players: P.slice().sort((a, b) => a.rank - b.rank).map(p => { const X = abroad(p);
       return { id: p.rank, rank: p.rank, name: p.name, school: p.school, pos: p.pos === "–" ? "" : p.pos, ht: p.ht || X && X.ht || null, age: p.age ?? null, cls: p.cls, role: p.role, photo: face(p)[0] || null, ...basics(p), score: p.score == null ? null : Math.round(p.score), bscore: p.score2 == null ? null : Math.round(p.score2) }; }) });
 
-  // ---------------- redrafts of old classes (past.js)
-  const PR = window.MAKEPAST({ PAST: OLD, esc, sg, fx, face, basics, LS });
+  // ---------------- the Score against the real draft, class by class (past.js)
+  const PR = window.MAKEPAST({ PAST: OLD, esc, sg, face });
 
   // ---------------- pages: an address, the room it is drawn in, and the camera's move to it
   let lastPage = null, from = "board"; const spots = new Map();
@@ -646,20 +646,20 @@
     if (a === "p") { const p = byAddr.get(s) || P.find(x => x.id === b); if (p) return { page: "player", p }; }
     if (a === "past" && c && byAddr.get(s)) return { page: "player", p: byAddr.get(s) };
     if (a === "past" && !b) return { page: "past" };
-    if (a === "past" && b === "redraft") return PR.YEARS.includes(+c) ? { page: s.endsWith("/result") ? "verdict" : "redraft", y: +c } : { page: "redo" };
+    if (a === "past" && (b === "model" || b === "redraft")) return PR.YEARS.includes(+c) ? { page: "year", y: +c } : { page: "record" };   // redraft: old links
     if (a === "past") return { page: "board", yr: "past", room: "pool" };
     if (a === "scout") return { page: "compare", sub: s.split("/").slice(2).join("/") };
     return a === "mine" || a === "about" ? { page: a } : b === "past" || YEARS.includes(+b) ? { page: "board", yr: b, room: "pool" } : { page: "board", yr: "2027" }; };
-  const keyOf = w => w.p ? w.p.key : w.page === "compare" ? "scout/compare" : w.page === "board" && w.yr !== "2027" ? "board/" + w.yr : w.y ? `past/redraft/${w.y}${w.page === "verdict" ? "/result" : ""}` : w.page === "redo" ? "past/redraft" : w.page;
+  const keyOf = w => w.p ? w.p.key : w.page === "compare" ? "scout/compare" : w.page === "board" && w.yr !== "2027" ? "board/" + w.yr : w.y ? `past/model/${w.y}` : w.page === "record" ? "past/model" : w.page;
   var at = location.hash;
   function route(y) {
     const w = where(at), key = keyOf(w), same = WALL.now === (w.room || w.page) && lastPage && lastPage !== key; closePal(); hideTip(); if (w.page !== "draft") window.MOCK.leave();
-    document.body.dataset.page = w.page === "draft" ? "mock" : w.page; document.querySelectorAll("#secs a").forEach(a => { if (a.dataset.k === (w.p && w.p.past || w.room || /^(redo|redraft|verdict)$/.test(w.page) ? "past" : w.p || w.page === "compare" ? "board" : w.page)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-    document.title = (w.p ? w.p.name + " · " : w.room ? "Past players · " : { past: "Past drafts · ", redo: "Redraft a class · ", redraft: `${w.y} redraft · `, verdict: `${w.y} redraft · `, board: "Prospects · ", mine: "My board · ", about: "How it works · ", compare: "Compare · ", draft: "Mock draft · " }[w.page] || "") + "Prospect Index"; lastPage = key; window.VISIT(w.p && !w.p.past ? "player/" + w.p.name : key, document.title);
-    if (w.page === "home" || w.page === "past") return WALL.go(w.page); if (w.page === "redraft") return PR.draft(w.y); if (w.page === "verdict") return PR.result(w.y); if (w.page === "draft") { window.MOCK.open(w.k); return; }
+    document.body.dataset.page = w.page === "draft" ? "mock" : w.page; document.querySelectorAll("#secs a").forEach(a => { if (a.dataset.k === (w.p && w.p.past || w.room || /^(record|year)$/.test(w.page) ? "past" : w.p || w.page === "compare" ? "board" : w.page)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    document.title = (w.p ? w.p.name + " · " : w.room ? "Past players · " : { past: "Past drafts · ", record: "The Score against the draft · ", year: `${w.y} draft · `, board: "Prospects · ", mine: "My board · ", about: "How it works · ", compare: "Compare · ", draft: "Mock draft · " }[w.page] || "") + "Prospect Index"; lastPage = key; window.VISIT(w.p && !w.p.past ? "player/" + w.p.name : key, document.title);
+    if (w.page === "home" || w.page === "past") return WALL.go(w.page); if (w.page === "year") return PR.year(w.y); if (w.page === "draft") { window.MOCK.open(w.k); return; }
     list = null; app = WALL.room(w.room || w.page); document.querySelectorAll(".leaf [id]").forEach(x => { if (!app.contains(x)) x.id === "tray" ? x.remove() : x.removeAttribute("id"); });   // the room being left stays up while the camera moves: without its ids, nothing is drawn into it
     if (w.page === "board") F.yr = w.yr;
-    if (w.p) profile(w.p); else if (w.page === "compare") scout("compare", w.sub); else ({ board, mine, about, redo: () => PR.pick(app, head) })[w.page]();
+    if (w.p) profile(w.p); else if (w.page === "compare") scout("compare", w.sub); else ({ board, mine, about, record: () => PR.record(app, head) })[w.page]();
     opened = performance.now(); if (y) while (list && list.more && hall().scrollHeight < y + hall().clientHeight && list.more(40)); hall().scrollTop = y || 0; hall().scrollLeft = 0;
     WALL.go(w.room || w.page); if (same) move(app, [{ opacity: .25, transform: "translateX(28px)" }, { opacity: 1, transform: "none" }], 260);
   }
@@ -668,7 +668,7 @@
   const step = () => { const n = history.state && history.state.n; if (!n) history.replaceState({ n: ++seq }, ""); cur = n || seq; return !!n; };
   addEventListener("hashchange", () => {
     const A = where(at), y = hall() ? hall().scrollTop : 0; places.set(cur, y); if (lastPage) spots.set(lastPage, y); at = location.hash; const again = step(), B = where(at);
-    if (!A.p && A.page !== "home") from = A.page === "draft" ? "draft" + (A.k === "order" ? "" : "/" + A.k) : A.page === "compare" ? "scout/compare" + (A.sub ? "/" + A.sub : "") : A.page === "about" ? "board" : A.page === "mine" ? "mine" : A.page === "verdict" ? keyOf(A) : /^(past|redo|redraft)$/.test(A.page) ? "past/redraft" : boardKey();
+    if (!A.p && A.page !== "home") from = A.page === "draft" ? "draft" + (A.k === "order" ? "" : "/" + A.k) : A.page === "compare" ? "scout/compare" + (A.sub ? "/" + A.sub : "") : A.page === "about" ? "board" : A.page === "mine" ? "mine" : /^(past|record|year)$/.test(A.page) ? A.page === "past" ? "past/model" : keyOf(A) : boardKey();
     if (list) list.need = list.inView(); route(again ? places.get(cur) || 0 : A.p && !B.p ? spots.get(keyOf(B)) || 0 : 0);
   });
   addEventListener("keydown", e => { if (e.key === "Escape" && !e.defaultPrevented && WALL.now !== "home" && !document.querySelector(".dd.open") && !/^(INPUT|SELECT)$/.test((document.activeElement || {}).tagName) && !document.body.classList.contains("dragging-row")) location.hash = "#/"; });

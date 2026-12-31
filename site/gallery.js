@@ -16,8 +16,8 @@ const N = {
   cards: ["6/69/Les_Joueurs_de_cartes,_par_Paul_C%C3%A9zanne.jpg", "Paul Cézanne", "The Card Players", "1890s"], jatte: ["7/7d/A_Sunday_on_La_Grande_Jatte,_Georges_Seurat,_1884.jpg", "Georges Seurat", "A Sunday on La Grande Jatte", "1884–86"], rouge: ["2/27/Henri_de_Toulouse-Lautrec_-_At_the_Moulin_Rouge_-_Google_Art_Project.jpg", "Henri de Toulouse-Lautrec", "At the Moulin Rouge", "1892–95"], cradle: ["c/ca/Berthe_Morisot_-_The_Cradle_-_Google_Art_Project.jpg", "Berthe Morisot", "The Cradle", 1872], boating: ["d/d8/Mary_Cassatt_-_The_Boating_Party_-_Google_Art_Project.jpg", "Mary Cassatt", "The Boating Party", "1893–94"], boulevard: ["7/79/Camille_Pissarro_-_Boulevard_Montmartre,_morning,_cloudy_weather_-_Google_Art_Project.jpg", "Camille Pissarro", "Boulevard Montmartre, Morning, Cloudy Weather", 1897] };
 
 // The wall as a map: each view's place in screens across and down. Clicking a painting slides the camera to that place
-const MAP = { home: [0, 0], about: [0, -1], mine: [-1, 0], board: [1, 0], player: [2, 0], compare: [1, -1], order: [0, 1], lottery: [1, 1], draft: [0, 2], end: [0, 3], past: [-1, -1], pool: [-1, -2], redo: [-2, -1], redraft: [-3, -1], verdict: [-3, 0] };
-const NEAR = { home: ["mine", "board", "order", "about", "past"], past: ["home", "pool", "redo"], pool: ["past"], redo: ["past", "redraft"], redraft: ["redo", "verdict"], verdict: ["redraft"], order: ["home", "lottery", "draft"], lottery: ["order", "draft"], draft: ["order", "end"], end: ["draft"], board: ["home", "player", "compare"], mine: ["home", "player"], player: ["board"], compare: ["board"], about: ["home"] }, GAP = 1.3;   // GAP leaves room between views for the paintings that run off the screen
+const MAP = { home: [0, 0], about: [0, -1], mine: [-1, 0], board: [1, 0], player: [2, 0], compare: [1, -1], order: [0, 1], lottery: [1, 1], draft: [0, 2], end: [0, 3], past: [-1, -1], pool: [-1, -2], record: [-2, -1], year: [-3, -1] };
+const NEAR = { home: ["mine", "board", "order", "about", "past"], past: ["home", "pool", "record"], pool: ["past"], record: ["past", "year"], year: ["record"], order: ["home", "lottery", "draft"], lottery: ["order", "draft"], draft: ["order", "end"], end: ["draft"], board: ["home", "player", "compare"], mine: ["home", "player"], player: ["board"], compare: ["board"], about: ["home"] }, GAP = 1.3;   // GAP leaves room between views for the paintings that run off the screen
 // n painting (a key of N), p crop, F [left, top, width, height] in per cent or at a place named in gallery.css, k which frame, f how wide, go where it leads, t its title, s title size
 const VIEW = {
   home: [
@@ -38,15 +38,14 @@ const VIEW = {
     { n: "cradle", p: "60% 30%", F: [-8, 40, 11.5, 45], k: 2, f: 22 }],
   past: [
     { n: "tuileries", p: "40% 50%", F: [7, 21, 45, 55], k: 3, f: 42, go: "#/board/past", t: "All past players", s: 52 },
-    { n: "night", p: "50% 50%", F: [56.5, 14, 33.5, 59], k: 0, f: 38, go: "#/past/redraft", t: "Redraft a class", s: 52 },
+    { n: "night", p: "50% 50%", F: [56.5, 14, 33.5, 59], k: 0, f: 38, go: "#/past/model", t: "Score against the draft", s: 52 },
     { n: "boulevard", p: "50% 60%", F: [21, 83, 24, 40], k: 2, f: 24 },
     { n: "regatta", p: "35% 55%", F: [52, 81, 21, 40], k: 5, f: 26 },
     { n: "almond", p: "50% 50%", F: [93.5, 24, 19, 46], k: 4, f: 18 },
     { n: "parasol", p: "50% 30%", F: [-8, 38, 11.5, 45], k: 1, f: 22 }],
   pool: [{ n: "europe", at: "a", p: "16% 50%", k: 3, f: 27 }, { n: "concorde", at: "b", p: "72% 50%", k: 5, f: 27 }],
-  redo: [{ n: "yellow", at: "a", p: "62% 50%", k: 0, f: 27 }, { n: "cypress", at: "b", p: "50% 60%", k: 1, f: 27 }],
-  redraft: [{ n: "bedroom", at: "a", p: "75% 50%", k: 0, f: 27 }, { n: "irises", at: "b", p: "50% 50%", k: 3, f: 27 }],
-  verdict: [{ n: "galette", at: "b", p: "50% 40%", k: 5, f: 27 }],
+  record: [{ n: "yellow", at: "a", p: "62% 50%", k: 0, f: 27 }, { n: "cypress", at: "b", p: "50% 60%", k: 1, f: 27 }],
+  year: [{ n: "galette", at: "b", p: "50% 40%", k: 5, f: 27 }],
   lottery: [{ n: "races", at: "a", p: "62% 50%", k: 1, f: 27 }, { n: "circus", p: "50% 45%", at: "b", k: 3, f: 27 }],
   draft: [{ n: "dance", at: "a", p: "42% 50%", k: 3, f: 27 }, { n: "lunch", p: "50% 50%", at: "b", k: 5, f: 27 }],
   end: [{ n: "balcony", at: "a", p: "50% 40%", k: 0, f: 34 }, { n: "sailing", p: "50% 50%", at: "b", k: 5, f: 27 }],
@@ -109,7 +108,7 @@ const piece = q => {
 const pick = {}, V = {}, cap = document.getElementById("cap"), world = document.getElementById("world"), name = n => { if (N[n]) { const [, who, t, y] = N[n]; cap.innerHTML = `${who}, <i>${t}</i>, ${y}`; } };
 KEYS.forEach(k => { const v = V[k] = document.createElement("section"); v.className = "vw " + k; v.dataset.v = k; v.inert = true; v.style.left = MAP[k][0] * GAP * 100 + "%"; v.style.top = MAP[k][1] * GAP * 100 + "%"; v.append(...VIEW[k].map(piece));
   if (k === "home") v.append(el(`<h1 class="ttl">Prospect Index</h1>`), el(`<a class="how" href="#/about">How it works</a>`)); else if (k === "order") v.append(el(`<h1 class="ttl">Set the draft order</h1>`)); else if (k === "past") v.append(el(`<h1 class="ttl">Past drafts</h1>`));
-  if (/lottery|draft|end|order|verdict/.test(k)) v.append(el(`<div class="mock"></div>`)); else if (k !== "home" && k !== "past") v.append(el(`<div class="room"><div class="leaf"></div></div>`)); world.append(v); });
+  if (/lottery|draft|end|order|year/.test(k)) v.append(el(`<div class="mock"></div>`)); else if (k !== "home" && k !== "past") v.append(el(`<div class="room"><div class="leaf"></div></div>`)); world.append(v); });
 let now = "", scene = 0, off = 0; const at = [0, 0];
 function go(k) {
   const s = /^s(\d)/.exec(k), v = s ? "draft" : k;
@@ -138,5 +137,5 @@ pool(i, n) { const out = i < 21, k = out ? i / 21 : (i - 21) / (n - 21), a = k *
 // whichever painting is under the mouse is named, buttons or not, half off the screen or behind a panel
 let mx = 0, my = 0, look = 0; addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; if (!look) look = requestAnimationFrame(() => { look = 0; if (root.classList.contains("sliding")) return; const p = document.elementsFromPoint(mx, my).find(x => x.classList.contains("pc")); if (p) name(p.dataset.n); }); }, { passive: true });
 // the first view is on screen before the data has loaded
-const h = location.hash.replace(/^#\/?/, "").split("/"), oldies = h[0] === "past" ? !h[1] ? "past" : h[1] === "redraft" ? h[2] ? "redraft" : "redo" : "player" : h[0] === "board" && h[1] ? "pool" : ""; go(oldies || { mine: "mine", about: "about", p: "player", draft: "order", board: "board", scout: "compare" }[h[0]] || "home");
+const h = location.hash.replace(/^#\/?/, "").split("/"), oldies = h[0] === "past" ? !h[1] ? "past" : h[1] === "model" || h[1] === "redraft" ? h[2] ? "year" : "record" : "player" : h[0] === "board" && h[1] ? "pool" : ""; go(oldies || { mine: "mine", about: "about", p: "player", draft: "order", board: "board", scout: "compare" }[h[0]] || "home");
 })();

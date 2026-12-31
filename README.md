@@ -8,7 +8,7 @@ Every prospect for the 2027 NBA draft, **scored out of 100 by what past picks wi
 
 - **177 prospects** (165 college, 12 overseas), with scores from every Division I game this season up to 29 December 2026
 - **Tested on eight past drafts the model never saw** (2016 to 2023): the version with the big board ranks a class better than the NBA's own draft order did (rank correlation 0.51 against 0.46)
-- **626 past picks since 2016** scored the same way, next to what they became, with a redraft game for each class
+- **626 past picks since 2016** scored the same way, next to what they became, with the Score set against the real draft in each class
 - **One big board from nine**: public boards and mock drafts from the two weeks before New Year, averaged
 
 ## The two numbers
@@ -34,7 +34,7 @@ Both project the same thing: a player's **best three seasons in a row in the NBA
 
 - **Mock draft:** current standings or a random lottery (the new 3-2-1 lottery, with every traded pick going to the team that owns it), one or two rounds, for one team or all of them. The other teams pick by the big board, the Score, the bScore or your own board. A finished draft saves as an image to share.
 - **Prospects:** the whole class in one table, simple or detailed. Each player has a page with his Score, range, star and bust chances, strengths and weaknesses, shot chart, game log and the past picks most like him. Two to four players can be compared side by side.
-- **Past drafts:** every college pick since 2016 and 97 overseas picks, with the Score each would have had on draft night and what he became. **Redraft** a class using only what was known then, and see how your picks, the real draft and the Score turned out.
+- **Past drafts:** every college pick since 2016 and 97 overseas picks, with the Score each would have had on draft night and what he became. **The Score against the draft** shows each class three ways: who teams took, who the Score liked, and who has been best so far, with its biggest right and wrong calls.
 - **My board:** your own ranking with tiers, by dragging. Saved in your browser, or to your account if you sign in with Google, and it can be used in the mock draft or saved as a framed poster.
 - **How it works:** the method, the tests and the board sources.
 
@@ -152,7 +152,6 @@ py/features.py, netpts.py      season stats for every Division I player
 py/models/                     the 240-stat table, past draft boards
 py/consensus.py, board150.py   the big board
 py/intl*.py                    overseas players, league strength, past overseas picks
-py/past_drafts.py              who held every past pick, for the redrafts
 py/pages/, pages/              shot charts and Compare
 data/                          calculated stats, targets and results
 site/                          the site itself, published by GitHub Pages
