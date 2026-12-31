@@ -132,7 +132,7 @@
   const nm = n => { const w = n.split(" "), i = w.length > 2 && /^(jr\.?|sr\.?|i{2,3}|iv|v)$/i.test(w[w.length - 1]) ? 2 : 1, k = Math.max(1, w.length - i); return w.length < 2 ? `<b>${esc(n)}</b>` : `${esc(w.slice(0, k).join(" "))} <b>${esc(w.slice(k).join(" "))}</b>`; };
   const initials = n => { const w = n.split(/\s+/).filter(x => !/^(jr|sr|ii|iii|iv)\.?$/i.test(x)); return (w[0] || "").charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : ""); };
 
-  // ---------------- the profile photo (photos are only shown there) and school logos.
+  // ---------------- the profile photo (photos are shown there and on the Compare card) and school logos.
   // Pointing at or pressing a player fetches his photo, so it is there when the profile opens. Until it has arrived the space holds his initials
   const kept = new Map(), done = new Set(), gone = new Set();
   const want = u => { let im = kept.get(u); if (!im) { im = new Image(); im.decoding = "sync"; im.onload = () => done.add(u); im.onerror = () => gone.add(u); im.src = u; kept.set(u, im); } return im; };
@@ -209,7 +209,7 @@
 
   // ---------------- a sortable list. Column widths are fixed, so nothing shifts while rows fill in: a screenful straight away, the rest right after
   const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 300 }) : f => setTimeout(f, 0);
-  const FIT = { cmp: 60, shown: 32, draft: 42, pick: 36, name: 144, school: 110, pos: 48, ht: 36, age: 40, score: 48, score2: 53, ar3: 84, gap: 55, star2: 39, bust2: 39, bpm_p: 44, bpm_aa_p: 50, d_ts: 42, d_tp_pct: 42, d_ft_pct: 42, min: 38 };   // shares of the width in the Detailed view
+  const FIT = { cmp: 60, shown: 32, draft: 42, pick: 36, name: 144, school: 110, pos: 48, ht: 36, age: 40, score: 48, score2: 53, ar3: 84, gap: 55, star2: 39, bust2: 39, bpm_p: 44, bpm_aa_p: 50, d_ts: 42, d_tp_pct: 42, d_ft_pct: 42, min: 54 };   // shares of the width in the Detailed view
   let list = null;
   function List(o) {
     const L = { need: 0, ...o };
@@ -302,10 +302,23 @@
     }
   });
   const GK = { guard: "guards", wing: "forwards", big: "bigs" }, boardKey = () => now27() ? "board" : "board/" + F.yr;
-  function tray() {   // the players ticked for Compare
-    const b = document.getElementById("tray"); if (!b) return; const L = F.cmp.map(k => byAddr.get(k)).filter(Boolean); b.hidden = !L.length || !now27(); if (b.hidden) return;
-    b.innerHTML = `<span>${L.map(p => esc(p.name)).join(", ")}</span><button type="button" class="link" id="trayx">Clear</button><a class="ctl go" ${L.length < 2 ? `aria-disabled="true"` : `href="#/scout/compare/${L.map(p => fold(p.name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).join("+")}"`}>${L.length < 2 ? "Pick one more" : `Compare ${L.length}`}</a>`;
-    document.getElementById("trayx").onclick = () => { F.cmp = []; document.querySelectorAll("[data-cmp]").forEach(x => x.setAttribute("aria-pressed", false)); tray(); };
+  // the players ticked for Compare: a card with their main numbers side by side. The better number is gold; for Bust, lower is better
+  const H2H = [["Score", "score", sc, 100], ["bScore", "score2", sc, 100], ["Star chance", "star2", v => Math.round(v) + "%", 100], ["Bust chance", "bust2", v => Math.round(v) + "%", 100, 1], ["BPM+", "bpm_aa_p", sg, 16], ["True shooting", "ts", v => fx(v), 80]];
+  let shut = false, had = [];
+  function tray() {
+    const b = document.getElementById("tray"); if (!b) return; const L = F.cmp.map(k => byAddr.get(k)).filter(Boolean), n = L.length; b.hidden = !n || !now27(); if (b.hidden) { had = []; b.innerHTML = ""; return; }
+    const pic = p => { const u = face(p)[0]; return `<span class="pic"><i>${esc(p.name.split(" ").map(w => w[0]).slice(0, 2).join(""))}</i>${u ? `<img src="${u}" alt="" onload="PBok(this)" onerror="PBmiss(this)">` : ""}</span>`; };
+    const row = ([l, k, f, max, low]) => {
+      const V = L.map(p => p[k] ?? null), T = V.map(v => v == null ? "–" : f(v)), ok = V.filter(v => v != null), top = ok.length > 1 && new Set(T.filter((t, i) => V[i] != null)).size > 1 ? f((low ? Math.min : Math.max)(...ok)) : null;
+      return `<tr><th scope="row">${l}</th>${V.map((v, i) => `<td${v != null && T[i] === top ? ` class="best"` : ""}><span>${T[i]}</span><i><u style="width:${v == null ? 0 : Math.max(3, Math.min(100, v / max * 100))}%"></u></i></td>`).join("")}</tr>`;
+    };
+    b.style.setProperty("--n", Math.max(2, n));
+    b.innerHTML = `<div class="heads"><span></span>${L.map(p => `<div class="slot${had.includes(p.key) ? "" : " in"}">${pic(p)}<p><b>${nm(p.name)}</b><small>${esc(p.school || "")}</small></p><button type="button" class="off" data-off="${p.key}" aria-label="Remove ${esc(p.name)}">${I.x}</button></div>`).join("")}${n < 2 ? `<div class="slot none"><span class="pic"><i>?</i></span><p>Tick another player</p></div>` : ""}</div>
+      ${n > 1 && !shut ? `<table>${H2H.map(row).join("")}</table>` : ""}<footer>${n > 1 ? `<button type="button" class="link" id="traymin" aria-expanded="${!shut}">${shut ? "Show stats" : "Hide stats"}</button>` : ""}<button type="button" class="link" id="trayx">Clear</button>${n > 1 ? `<a class="ctl go" href="#/scout/compare/${L.map(p => fold(p.name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).join("+")}">Full comparison</a>` : ""}</footer>`;
+    had = L.map(p => p.key);
+    const set = v => { F.cmp = v; document.querySelectorAll("[data-cmp]").forEach(x => x.setAttribute("aria-pressed", v.includes(x.dataset.cmp))); tray(); };
+    document.getElementById("trayx").onclick = () => set([]); b.querySelectorAll("[data-off]").forEach(x => x.onclick = () => set(F.cmp.filter(k => k !== x.dataset.off)));
+    const m = document.getElementById("traymin"); if (m) m.onclick = () => { shut = !shut; tray(); document.getElementById("traymin").focus({ preventScroll: true }); };
   }
   function board() {
     const el = id => document.getElementById(id), go = () => BL.draw(1), base = () => { BL.sort = now27() ? "shown" : F.yr === "past" ? "score" : "pick"; BL.dir = F.yr === "past" ? -1 : 1; };
@@ -322,7 +335,7 @@
         ${dd("min", "Minutes", [[0, "All minutes"], [200, "200+ minutes"], [350, "350+ minutes"]], F.min)}
         <button type="button" class="ctl" id="away" aria-pressed="${!F.away}">Hide overseas</button>` : ""}
         <small class="key">Stats: green = top quarter at the position, red = bottom quarter, grey = under 30 attempts.</small></div>
-      <div class="sheet" id="list"></div><div class="tray" id="tray" role="status" hidden></div>`;
+      <div class="sheet" id="list"></div><div class="tray" id="tray" role="region" aria-label="Players to compare" hidden></div>`;
     el("find").oninput = e => { F.find = e.target.value; go(); }; pick("pos", F, go);
     DDH.yr = v => { if ((v === "2027") !== now27()) { location.hash = v === "2027" ? "#/board" : "#/board/" + v; return; } F.yr = v; Object.assign(F, { cls: [], school: "", min: 0, away: true }); history.replaceState(history.state, "", "#/" + boardKey()); at = location.hash; lastPage = boardKey(); board(); hall().scrollTop = 0; app.querySelector('[data-dd="yr"] .dd-btn').focus({ preventScroll: true }); };
     app.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { if (F.view === b.dataset.view) return; F.view = b.dataset.view; app.querySelectorAll("[data-view]").forEach(x => x.setAttribute("aria-pressed", x === b)); el("more").hidden = F.view !== "full"; WALL.wide(now27() ? "board" : "pool", F.view === "full"); hall().scrollLeft = 0; if (!BL.cols().some(c => c.k === BL.sort)) base(); BL.mount(); });
@@ -638,7 +651,8 @@
     document.body.dataset.page = w.page === "draft" ? "mock" : w.page; document.querySelectorAll("#secs a").forEach(a => { if (a.dataset.k === (w.p && w.p.past || w.room || /^(redo|redraft|verdict)$/.test(w.page) ? "past" : w.p || w.page === "compare" ? "board" : w.page)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     document.title = (w.p ? w.p.name + " · " : w.room ? "Past players · " : { past: "Past drafts · ", redo: "Redraft a class · ", redraft: `${w.y} redraft · `, verdict: `${w.y} redraft · `, board: "Prospects · ", mine: "My board · ", about: "How it works · ", compare: "Compare · ", draft: "Mock draft · " }[w.page] || "") + "Prospect Index"; lastPage = key;
     if (w.page === "home" || w.page === "past") return WALL.go(w.page); if (w.page === "redraft") return PR.draft(w.y); if (w.page === "verdict") return PR.result(w.y); if (w.page === "draft") { window.MOCK.open(w.k); return; }
-    list = null; app = WALL.room(w.room || w.page); if (w.page === "board") F.yr = w.yr;
+    list = null; app = WALL.room(w.room || w.page); document.querySelectorAll(".leaf [id]").forEach(x => { if (!app.contains(x)) x.id === "tray" ? x.remove() : x.removeAttribute("id"); });   // the room being left stays up while the camera moves: without its ids, nothing is drawn into it
+    if (w.page === "board") F.yr = w.yr;
     if (w.p) profile(w.p); else if (w.page === "compare") scout("compare", w.sub); else ({ board, mine, about, redo: () => PR.pick(app, head) })[w.page]();
     opened = performance.now(); if (y) while (list && list.more && hall().scrollHeight < y + hall().clientHeight && list.more(40)); hall().scrollTop = y || 0; hall().scrollLeft = 0;
     WALL.go(w.room || w.page); if (same) move(app, [{ opacity: .25, transform: "translateX(28px)" }, { opacity: 1, transform: "none" }], 260);
