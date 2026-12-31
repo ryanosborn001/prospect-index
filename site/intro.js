@@ -5,7 +5,7 @@
   const nav = (performance.getEntriesByType("navigation")[0] || {}).type;
   if (seen || nav === "reload" || location.hash.replace(/^#\/?/, "") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const root = document.documentElement, css = document.createElement("style"), extra = [css], A = [], all = s => [...document.querySelectorAll(s)], $ = s => document.querySelector(s);
-  css.textContent = `html.dark,html.dark body{background:#040706}.dark #wall:before,.unlit{content:"";position:absolute;inset:0;background:#040706}.dark .home>*,.dark #cap{opacity:0}
+  css.textContent = `html.dark,html.dark body{background:#040706}.dark #wall:before,.unlit{content:"";position:absolute;inset:0;background:#040706}.dark .home>*,.dark #cap,.dark #acct{opacity:0!important}
     .wash{position:absolute;pointer-events:none;background:radial-gradient(closest-side,#c9b98a66,#7f8a6a33 55%,#0000)}`;
   document.head.append(css); root.classList.add("dark");
   let over = false; const ENDS = ["pointerdown", "keydown", "wheel", "touchstart", "hashchange"];
@@ -24,7 +24,7 @@
       const c = document.createElement("div"), r = p.getBoundingClientRect(), m = r.width * .32 + 40; c.className = "wash"; c.style.cssText = `left:${r.left - m}px;top:${r.top - m * 1.1}px;width:${r.width + 2 * m}px;height:${r.height + 1.9 * m}px`; $("#world").before(c); extra.push(c);
       go(c, [{ opacity: 0 }, { opacity: .8, offset: .12 }, { opacity: .6, offset: .2 }, { opacity: 1, offset: .4 }, { opacity: 0 }], 2550 - at[i], at[i], "linear");
     });
-    go(dim, [{ opacity: 1 }, { opacity: 0 }], 800, 1750, "ease-in-out"); [$(".how"), $("#cap")].forEach(e => go(e, [{ opacity: 0 }, { opacity: getComputedStyle(e).opacity }], 400, 2100));
+    go(dim, [{ opacity: 1 }, { opacity: 0 }], 800, 1750, "ease-in-out"); [$(".how"), $("#cap"), $("#acct")].forEach(e => go(e, [{ opacity: 0 }, { opacity: getComputedStyle(e).opacity }], 400, 2100));
     setTimeout(end, 2600);
   }
   (async () => {
