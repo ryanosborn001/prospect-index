@@ -1,6 +1,6 @@
 # peak_rapm.R: what the Score predicts -> data/models/peak_rapm.csv. Peak three-year NBA RAPM: best three seasons in a row, fitted together (R/models/rapm3.R), in a player's first seven NBA years.
 #  - Points per 100 possessions against an average NBA player, team-mates and opponents accounted for. Under 4,000 possessions in the window: topped up with replacement level. Never played: replacement level.
-#  - Three groups: drafted college players (2013 on), college players never drafted (2016 on, py/models/undrafted.py), overseas picks (2013 on, py/intl_past.py).
+#  - Three groups: drafted college players (2013 on), college players never drafted (2016 on, py/models/undrafted.py and R/models/small_school.R), overseas picks (2013 on, py/intl_past.py).
 #  - y: done so far. t: y moved to where such careers have ended up after seven years (learned from finished classes). tw: how much that is worth (1 = finished).
 # Possession data starts in 2015-16, so the first years of the 2013 to 2015 classes are missing; those classes are only used for checks.
 suppressPackageStartupMessages(library(data.table)); REPL <- -2.7; NEED <- 4000; YRS <- 7; NOW <- 2027
@@ -9,7 +9,7 @@ FT <- readRDS("data/possessions/work/nba_fits.rds"); R3 <- FT$R3[, .(nba_id = as
 CH <- list(character = c("id", "nba_id")); A <- fread("data/models/pick_list.csv", colClasses = CH)[, .(group = "drafted", draft, pick, name, id, nba_id)]
 K <- fread("data/models/rapm3_targets.csv", colClasses = CH); i <- match(A[, paste(draft, id)], K[, paste(draft, id)]); A[is.na(nba_id) | nba_id == "", nba_id := K$nba_id[i[.I]]]; j <- is.na(A$nba_id) | A$nba_id == ""; A[j, nba_id := K$nba_id[i[j]]]
 # undrafted: by name, first NBA season within five years of his last college season here
-U <- fread("data/models/undrafted.csv", colClasses = list(character = "id"), encoding = "UTF-8")[, .(group = "undrafted", draft = season, pick = NA_integer_, name, id, key = nm(name))]
+U <- rbindlist(lapply(c("data/models/undrafted.csv", "data/models/small_school.csv"), fread, colClasses = list(character = "id"), encoding = "UTF-8"))[, .(group = "undrafted", draft = season, pick = NA_integer_, name, id, key = nm(name))]
 OR <- rbind(fread("data/rapm/openrapm_all_seasons.csv", encoding = "UTF-8")[, .(nba_id = as.character(player_id), season, key = nm(player))], fread("data/models/nba_metrics_long.csv", encoding = "UTF-8", colClasses = list(character = c("nba_id", "espn_nba_id")))[!is.na(nba_id), .(nba_id, season, key = nm(name))])[, .(first = min(season)), by = .(nba_id, key)]
 m <- merge(U, OR[!nba_id %in% A$nba_id], by = "key")[first > draft & first <= draft + 5][order(first)][, .SD[1], by = id]; U[, nba_id := m$nba_id[match(id, m$id)]][, key := NULL]
 O <- if (file.exists("data/intl/past_picks.csv")) fread("data/intl/past_picks.csv", colClasses = list(character = "nba_id"), encoding = "UTF-8")[, .(group = "overseas", draft, pick, name, id = paste0("o", draft, "-", pick), nba_id)] else NULL

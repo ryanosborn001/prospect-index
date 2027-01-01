@@ -19,7 +19,8 @@ from college_pgames import CTX, PB
 from college_dict import D, AGE_ADJ, HT_ADJ, finish_dictionary
 import datetime as dt
 
-TODAY_ROWS = class_list() + (undrafted() if os.environ.get("PI_UNDRAFTED") else [])      # PI_UNDRAFTED=1 also makes the undrafted players' files (several minutes, past seasons only, so the daily update leaves it out). They do not touch the reference lines
+SMALL = bool(os.environ.get("PI_SMALL"))      # PI_SMALL=1 makes only the small-school players' files, from box scores (no play-by-play stats)
+TODAY_ROWS = class_list() + (undrafted("small_school") if SMALL else undrafted() if os.environ.get("PI_UNDRAFTED") else [])      # PI_UNDRAFTED=1 also makes the undrafted players' files (several minutes, past seasons only, so the daily update leaves it out). They do not touch the reference lines
 CAREER = json.load(open(os.path.join(CACHE, "careers.json")))
 TEAMS = json.load(open(P("data", "teams.json")))
 NUM = CNT + ["t_" + k for k in CNT] + ["o_" + k for k in CNT] + PB
@@ -71,7 +72,8 @@ class Season:
         self.season = season; dates = game_dates(season); self.A = defaultdict(lambda: defaultdict(float)); self.meta = {}
         self.TT = defaultdict(lambda: defaultdict(float)); self.G = defaultdict(list); seen = set(); sc = load_scores(season); own = {}
         rows = []
-        with gzip.open(os.path.join(CACHE, f"pg_{season}.csv.gz"), "rt") as h:
+        for fn in ("pg", "pg_small") if SMALL and season <= 2025 else ("pg",):
+          with gzip.open(os.path.join(CACHE, f"{fn}_{season}.csv.gz"), "rt", encoding="utf-8") as h:
             rd = csv.reader(h); H = next(rd); ix = {k: i for i, k in enumerate(H)}; num = [(k, ix[k]) for k in NUM]
             nz = [(k, i) for k, i in num]
             for r in rd:
@@ -384,12 +386,12 @@ def main():
     second(full); cols = finish_dictionary(os.path.join(OUT, f"college_dictionary{TAG}.csv"))
     miss = sorted({k for r in full for k in r} - set(cols) - {"und"}); dead = [c for c in cols if all(r.get(c) is None for r in full)]
     if miss or dead: print("NOT IN DICTIONARY:", miss, "| NEVER FILLED:", dead)
-    write(os.path.join(OUT, f"college_features{TAG}.csv"), [r for r in full if not r["und"]], cols); U = [r for r in full if r["und"]]; U and write(os.path.join(OUT, "college_undrafted.csv"), U, cols); print("full table:", len(full), "rows,", len(cols), "columns", flush=True)
+    UF = "college_small" if SMALL else "college_undrafted"; SMALL or write(os.path.join(OUT, f"college_features{TAG}.csv"), [r for r in full if not r["und"]], cols); U = [r for r in full if r["und"]]; U and write(os.path.join(OUT, UF + ".csv"), U, cols); print("full table:", len(full), "rows,", len(cols), "columns", flush=True)
     E = {}
     for s in sorted(need):
         if s < THIS: E[s] = Season(s, need[s], f"{s - 1}-12-23"); print("early", s, len(E[s].A), flush=True)
     early = [r for r in second(build(E.get)) if r["draft"] < THIS]
-    write(os.path.join(OUT, f"college_features{TAG}_early.csv"), [r for r in early if not r["und"]], cols); U and write(os.path.join(OUT, "college_undrafted_early.csv"), [r for r in early if r["und"]], cols); print("early table:", len(early), "rows", flush=True)
+    SMALL or write(os.path.join(OUT, f"college_features{TAG}_early.csv"), [r for r in early if not r["und"]], cols); U and write(os.path.join(OUT, UF + "_early.csv"), [r for r in early if r["und"]], cols); print("early table:", len(early), "rows", flush=True)
 
 
 if __name__ == "__main__": main()

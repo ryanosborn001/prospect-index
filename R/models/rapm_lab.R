@@ -8,6 +8,12 @@ mk <- function(f, g) { D <- ready(f); set(D, j = "nod", value = as.numeric(g)); 
 j1 <- mk("data/models/college_features.csv", FALSE); clsage <- j1[draft < THIS & cls %in% 1:4, mean(age, na.rm = TRUE), by = cls][, setNames(V1, cls)]   # no birth date published: the average for his class
 bind <- function(a, b) { cm <- intersect(names(a), names(b)); rbind(a[, ..cm], b[, ..cm]) }
 CF <- bind(j1, mk("data/models/college_undrafted.csv", TRUE)); CE <- bind(mk("data/models/college_features_early.csv", FALSE), mk("data/models/college_undrafted_early.csv", TRUE))
+# more undrafted players, from smaller schools (R/models/small_school.R). No play-by-play for them: those stats are estimated from their box scores, as learned from everyone who has both
+PBPV <- setdiff(names(CF), c("id", "tm", "name", "team", "draft", "season", "nod", "min")); BOXV <- c("usg", "ast_pct", "oreb_pct", "dreb_pct", "blk_pct", "stl_pct", "tpar", "ts", "ftr", "ft_pct", "ht", "bpm", "age", "tov_pct", "sos")
+addsmall <- function(D, f) { if (!file.exists(f)) return(D[, small := 0][]); S <- mk(f, TRUE); med <- sapply(BOXV, function(v) median(D[[v]], na.rm = TRUE)); bx <- function(Q) { X <- as.data.table(lapply(setNames(BOXV, BOXV), function(v) { x <- as.numeric(Q[[v]]); x[is.na(x)] <- med[v]; x })); X }; XD <- bx(D); XS <- bx(S)
+  for (v in intersect(PBPV, names(S))) { if (!is.numeric(D[[v]])) next; x <- S[[v]]; st <- sub("_(age|ht)$", "", v); if (!(mean(is.na(x)) > .9 && mean(is.na(D[[v]])) < .6 || st %in% c("dunk40", "rim_sh", "mid_sh", "athletic"))) next; k <- !is.na(D[[v]]); m <- lm(y ~ ., cbind(XD, y = D[[v]])[k]); set(S, j = v, value = as.numeric(predict(m, XS))) }
+  rbind(bind(D, S)[, small := rep(0:1, c(nrow(D), nrow(S)))]) }
+CF <- addsmall(CF, "data/models/college_small.csv"); CE <- addsmall(CE, "data/models/college_small_early.csv")
 tallref <- sapply(c("ast_pct", "unast_pct"), function(v) { x <- CF[draft <= 2025 & nod == 0 & ht >= 81][[v]]; c(mean(x, na.rm = TRUE), sd(x, na.rm = TRUE)) })
 posfit <- lm(ht ~ pos_est + I(pos_est^2), CF[draft <= 2025 & nod == 0])
 more <- function(D) { z <- function(v) { x <- (D[[v]] - tallref[1, v]) / tallref[2, v]; x[is.na(x)] <- 0; pmax(-3, pmin(3, x)) * D$min / (D$min + 250) }; r <- D$min / (D$min + 250)

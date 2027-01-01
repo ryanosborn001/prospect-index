@@ -55,7 +55,7 @@ def career(pid):
 
 def careers():
     f = os.path.join(CACHE, "careers.json"); C = json.load(open(f)) if os.path.exists(f) else {}
-    todo = sorted({r["id"] for r in class_list() + undrafted() if r["id"] and r["id"].isdigit()} - set(C)); t0 = time.time()
+    todo = sorted({r["id"] for r in class_list() + undrafted() + undrafted("small_school") if r["id"] and r["id"].isdigit()} - set(C)); t0 = time.time()
     print(len(todo), "players to fetch", flush=True)
     with ThreadPoolExecutor(6) as ex:
         for i in range(0, len(todo), 60):

@@ -40,7 +40,7 @@ Both project the same thing: a player's **peak three-year NBA RAPM**: his best t
 
 | | |
 |---|---|
-| ![Prospects: the 2027 class in one table](docs/prospects.jpg) | ![A player's page: Quentin Coleman, Score 73.8 and bScore 87.8](docs/profile.jpg) |
+| ![Prospects: the 2027 class in one table](docs/prospects.jpg) | ![A player's page: Quentin Coleman, Score 78.6 and bScore 86.9](docs/profile.jpg) |
 | **Prospects** | **A player's page** |
 
 > Stats, rosters and headshots: ESPN's public data. NBA possessions: SportsDataverse. Overseas stats: the EuroLeague and league sites. Paintings: Wikimedia Commons. A personal, non-commercial project; not affiliated with the NBA, ESPN, or any team or school.
@@ -57,13 +57,15 @@ Both project the same thing: a player's **peak three-year NBA RAPM**: his best t
 - Short spells don't count as peaks: under 4,000 possessions (about 2,000 minutes) in the window is topped up at replacement level (−2.7), and never playing counts as −2.7. Busts stay in the data.
 - Recent classes haven't peaked yet, so their figures are moved to where similar careers ended up, and count for less.
 
-**4. The Score** (`R/models/rapm_score.R`). An average of three models: a ridge regression, a kernel model that can follow curves, and boosted trees in which a better BPM+ can never lower a projection. They learn from 470 drafted college players and 1,062 who were never drafted. Half of what they learn is a player's rating and half is his place in his class. BPM+ (age-adjusted BPM) and the other all-in-one production stats move it most, then age.
+**4. The Score** (`R/models/rapm_score.R`). An average of three models: a ridge regression, a kernel model that can follow curves, and boosted trees in which a better BPM+ can never lower a projection. They learn from 470 drafted college players and 2,524 who were never drafted. Half of what they learn is a player's rating and half is his place in his class. BPM+ (age-adjusted BPM) and the other all-in-one production stats move it most, then age.
 
-**Why it learns from undrafted players.** Learning from draft picks alone, the Score put too many big men at the top: about four of each class's top ten were 6-9 or taller, when the real top tens had 2.6. It had never seen the productive college big men nobody drafted. With them in, that fell to three, big men beat or missed their projections by far less, and the top tens it picks turned out better (average peak +0.91 against +0.77). The price is a slightly weaker order among drafted players only (0.41 against 0.43). Big men also get credit for passing and for baskets they make themselves, because those who lived on dunks and assisted baskets fell short.
+**Why it learns from undrafted players.** Learning from draft picks alone, the Score put too many big men at the top: about four of each class's top ten were 6-9 or taller, when the real top tens had 2.6. It had never seen the productive college big men nobody drafted. With them in, that fell to three, and big men beat or missed their projections by far less. The price is a slightly weaker order among drafted players only (0.41 against 0.43). Big men also get credit for passing and for baskets they make themselves, because those who lived on dunks and assisted baskets fell short.
+
+**Strength of competition** (`R/models/small_school.R`). BPM is adjusted for opponents, but that wasn't enough: promising players with weak schedules fell 0.6 to 0.85 RAPM short of their Scores. The training data had too few small-school stars who never made it. So 1,462 productive players from smaller schools were added (the ones who did make it included, such as Fred VanVleet and Max Strus), and schedule strength now goes into all three models. That removed nearly all of the gap. The bScore never had it, because scouts already allow for competition, so it was left alone.
 
 **5. The bScore.** The same stats plus where a player sits on the big board: ESPN's final board for past classes, the consensus board for this one.
 
-**6. Early season.** In December players have about 14 games. A version trained on past picks' numbers *as they stood in December* is used now, and shifts to the full-season version by April. Scores typically move about 6 points between now and then.
+**6. Early season.** In December players have about 14 games. A version trained on past picks' numbers *as they stood in December* is used now, and shifts to the full-season version by April. Scores typically move about 5 points between now and then.
 
 **7. The big board** (`py/consensus.py`). Ten public boards and mock drafts from 17 December to 1 January: ESPN Analytics, ESPN, CBS Sports, Tankathon, NBA Draft Room, Bleacher Report, USA Today, FanSided, Sports Gaming Rosters and Draft Class Insider.
 - Ranks are averaged on a log scale, so first against fifth matters more than 41st against 45th.
@@ -86,23 +88,23 @@ Every past pick is scored by models that never saw his draft class: one class is
 
 | On unseen classes, 2016 to 2023 | Rank correlation | Average RAPM of its top ten |
 |---|---|---|
-| **bScore** | **0.46** | **+0.95** |
-| **Score** | 0.41 | +0.91 |
+| **bScore** | **0.46** | **+0.96** |
+| **Score** | 0.41 | +0.76 |
 | Draft order | 0.40 | +0.67 |
 | Big board alone | 0.34 | +0.67 |
 
 - **The Score, from stats alone, is about level with draft order.** Its lead is small enough to be luck. The bScore's lead is larger, but eight drafts is still a small test.
 - **RAPM is harder to predict than box-score ratings,** because it carries more luck, especially for players with few minutes. That caps how high any of these numbers can go.
-- **A stricter test,** with each class of 2019 to 2023 predicted only from the classes before it: bScore 0.41, Score 0.37, draft order 0.36, BPM+ alone 0.33.
-- **On December stats** the Score manages 0.30, and 0.42 with a pre-draft board.
+- **A stricter test,** with each class of 2019 to 2023 predicted only from the classes before it: bScore 0.41, Score 0.36, draft order 0.36, BPM+ alone 0.33.
+- **On December stats** the Score manages 0.29, and 0.42 with a pre-draft board.
 - **Tried and dropped** because they didn't help on unseen classes: putting still more weight on BPM+, a two-part "does he make it, then how good" model, random forests, elastic net, height measured against a player's role, his whole college career instead of his last season, high-school recruiting rank, and adding the 2013 to 2015 classes.
 
 ### Where it's weak
 
 - **It's early.** Fourteen college games is a small sample.
-- **Highly rated freshmen are underrated by stats alone.** Those picked in the top five have beaten their Score by about 1.3 RAPM on average. That is the main reason for the bScore.
+- **Highly rated freshmen are underrated by stats alone.** Those picked in the top five have beaten their Score by about 1.1 RAPM on average. That is the main reason for the bScore.
 - **Wingspan, medicals and shot creation aren't in it.**
-- **Overseas scores are a rough guide.** On the 102 past picks they rank players a little better than draft order did (rank correlation 0.53 against 0.45), a gap small enough to be luck. A few picks have no usable stats from their draft season, Giannis Antetokounmpo among them, so they aren't scored.
+- **Overseas scores are a rough guide.** On the 102 past picks they rank players a little better than draft order did (rank correlation 0.54 against 0.45), a gap small enough to be luck. A few picks have no usable stats from their draft season, Giannis Antetokounmpo among them, so they aren't scored.
 - **Pick ownership is entered by hand** (correct on 24 December 2026) and needs an edit after a trade.
 
 ## Running it
@@ -149,6 +151,7 @@ R/score_model.R                assembles past picks and this class for the site
 R/models/rapm3.R               three-year NBA RAPM for every player
 R/models/peak_rapm.R           the target: peak three-year RAPM
 R/models/rapm_lab.R            shared setup and the kinds of model
+R/models/small_school.R        productive small-school players, for training
 R/models/rapm_score.R          the Score and bScore, with the held-out tests
 R/models/intl_score.R          the overseas Score
 R/models/college_rapm.R        college lineup ratings, one of the inputs

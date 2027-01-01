@@ -18,8 +18,8 @@ def inches(s):
     except Exception: return None
 
 
-def undrafted():
-    f = P("data", "models", "undrafted.csv")      # py/models/undrafted.py: college players who were never drafted
+def undrafted(which="undrafted"):
+    f = P("data", "models", which + ".csv")      # undrafted: py/models/undrafted.py, college players who were never drafted. small_school: R/models/small_school.R, more of them from smaller schools
     return [{"id": r["id"], "name": r["name"], "draft": int(r["season"]), "season": int(r["season"]), "dob": None, "age": None, "ht": None, "school_id": None, "cls": None, "und": 1}
             for r in csv.DictReader(open(f, encoding="utf-8"))] if os.path.exists(f) and not TAG else []
 

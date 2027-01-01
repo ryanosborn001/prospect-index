@@ -4,7 +4,9 @@
 # Past picks are scored by models that never saw their class. Setup and learners: R/models/rapm_lab.R
 source("R/models/rapm_lab.R")
 # stats, learner, weight of an undrafted player. Chosen on classes never seen, out of about 45 kinds of model (1 Jan 2027). Learning from drafted players only, the Score put too many big men at the top: it had never seen the productive ones nobody drafted
-C1 <- list(list(SH, L_ridge(), .25), list(SH, L_kern(), .5), list(ALL, L_xgb(), 1)); C2 <- list(list(c(SH, "lb"), L_ridge(0, "lb"), .25), list(c(SH, "lb"), L_kern(), .25), list(c(SH, "lb"), L_xgb(n = 200, cols = .6), .5))
+# Fourth number: weight of an undrafted player from a smaller school. Without them the Score overrated players with weak schedules by about 0.7 RAPM (small-school stars who never made it were missing), so it also gets schedule strength in all three models.
+# The bScore does not use them: the board already allows for competition, and its tests came out slightly worse with them
+SOS <- c(SH, "sos"); C1 <- list(list(SOS, L_ridge(), .25, .125), list(SOS, L_kern(), .5, .25), list(ALL, L_xgb(), 1, .5)); C2 <- list(list(c(SH, "lb"), L_ridge(0, "lb"), .25), list(c(SH, "lb"), L_kern(), .25), list(c(SH, "lb"), L_xgb(n = 200, cols = .6), .5))
 AN <- data.table(p = c(-3.2, -.7, 1.3, 2.6, 4.2), s = c(0, 50, 75, 90, 100)); scx <- function(p) approx(AN$p, AN$s, p, rule = 2)$y; sc <- function(p) round(scx(p), 1)   # fixed anchors: projected peak three-year RAPM -> Score
 STAR <- 2; BUST <- -2   # of the 2016 to 2021 picks, 16% peaked at +2 or better and 40% never got above -2
 
@@ -15,10 +17,10 @@ D0 <- use(CF); E0 <- use(CE)
 
 # ---- what moved a projection: each family of stats set to the average draftee's, one family at a time
 stem <- function(v) { b <- sub("_(age|ht|sh|aa)$", "", v); ifelse(b %in% DIC$column, b, v) }
-fam <- function(v) { g <- DIC$group[match(stem(v), DIC$column)]; fcase(v == "lb", "Big board", v == "big_skill", "Big-man skill", v == "age" | grepl("_x_young$|^age_|^is_fr$", v), "Age", v == "ht", "Height", stem(v) %in% c("bpm", "est_bpm", "career_est_bpm", "est_bpm_career", "gs_avg", "obpm", "bpm_x_sos") | v == "bpm_aa", "Overall production (BPM)", v == "dbpm" | g == "Defence and activity" | v %in% c("athletic", "three_d"), "Defence and rebounding",
-  g %in% c("Shooting") | v %in% c("tpar", "ts", "efg", "shoot_idx"), "Shooting", g == "Scoring" | v %in% c("usg", "usg_x_ts"), "Scoring and usage", g == "Playmaking" | v %in% c("feel", "pass_shoot_dribble"), "Playmaking", g == "Minutes load", "Minutes", default = "Schedule, form and other") }
-GR <- c("Overall production (BPM)", "Defence and rebounding", "Shooting", "Scoring and usage", "Playmaking", "Big-man skill", "Age", "Height", "Minutes", "Schedule, form and other", "Big board")
-one <- function(tr, N, k) { pr <- make_prep(tr, k[[1]], den, kk); set.seed(1); X0 <- pr$X(tr); f <- k[[2]](X0, half(tr), tr$tw * ifelse(tr$nod == 1, k[[3]], 1), tr$draft); av <- colMeans(X0[tr$nod == 0, , drop = FALSE]); X <- pr$X(N); g <- fam(colnames(X)); p <- f(X)
+fam <- function(v) { g <- DIC$group[match(stem(v), DIC$column)]; fcase(v == "lb", "Big board", v == "sos", "Strength of schedule", v == "big_skill", "Big-man skill", v == "age" | grepl("_x_young$|^age_|^is_fr$", v), "Age", v == "ht", "Height", stem(v) %in% c("bpm", "est_bpm", "career_est_bpm", "est_bpm_career", "gs_avg", "obpm", "bpm_x_sos") | v == "bpm_aa", "Overall production (BPM)", v == "dbpm" | g == "Defence and activity" | v %in% c("athletic", "three_d"), "Defence and rebounding",
+  g %in% c("Shooting") | v %in% c("tpar", "ts", "efg", "shoot_idx"), "Shooting", g == "Scoring" | v %in% c("usg", "usg_x_ts"), "Scoring and usage", g == "Playmaking" | v %in% c("feel", "pass_shoot_dribble"), "Playmaking", g == "Minutes load", "Minutes", default = "Form and other") }
+GR <- c("Overall production (BPM)", "Defence and rebounding", "Shooting", "Scoring and usage", "Playmaking", "Big-man skill", "Age", "Height", "Minutes", "Strength of schedule", "Form and other", "Big board")
+one <- function(tr, N, k) { if (length(k) < 4) tr <- tr[small == 0]; pr <- make_prep(tr, k[[1]], den, kk); set.seed(1); X0 <- pr$X(tr); f <- k[[2]](X0, half(tr), tr$tw * ifelse(tr$small == 1, if (length(k) > 3) k[[4]] else 0, ifelse(tr$nod == 1, k[[3]], 1)), tr$draft); av <- colMeans(X0[tr$nod == 0, , drop = FALSE]); X <- pr$X(N); g <- fam(colnames(X)); p <- f(X)
   cbind(p, sapply(GR, function(h) { i <- which(g == h); if (!length(i)) return(rep(0, nrow(X))); Z <- X; Z[, i] <- rep(av[i], each = nrow(X)); p - f(Z) })) }
 HOLD <- CF[draft < THIS & min >= 1 & !is.na(age)]; B <- CF[draft == THIS & min >= 1 & !is.na(age)]
 J <- c(lapply(2016:2026, function(y) list("full", y)), lapply(2016:2025, function(y) list("dec", y)), list(list("nowE", 0), list("nowF", 0))); J <- unlist(lapply(J, function(j) c(lapply(1:3, function(k) c(j, 1, k)), lapply(1:3, function(k) c(j, 2, k)))), recursive = FALSE)
@@ -40,7 +42,7 @@ print(rbind(TESTS, DEC)[, lapply(.SD, function(x) if (is.numeric(x)) round(x, 3)
 
 # ---- range and chances: what happened to the past picks with projections like his (held out, classes to 2022). Nobody is read off beyond the 99th percentile of past projections
 # An undrafted player counts a quarter, as in the models
-hist <- function(D, k) D[draft <= 2022, .(p = get(k), y = t3, w = ifelse(nod == 1, .25, 1))]
+hist <- function(D, k) D[draft <= 2022 & (k == "p" | small == 0), .(p = get(k), y = t3, w = ifelse(small == 1, .125, ifelse(nod == 1, .25, 1)))]
 odds <- function(H, p) { s <- glm(y >= STAR ~ p, quasibinomial, H, weights = w); b <- glm(y < BUST ~ p, quasibinomial, H, weights = w); r <- H$y - H$p; q <- pmin(quantile(H$p, .995), pmax(quantile(H$p, .01), p)); N <- data.table(p = q); wq <- function(x, w, u) { o <- order(x); x[o][which(cumsum(w[o]) >= u * sum(w))[1]] }; z <- t(sapply(q, function(v) { i <- order(abs(H$p - v))[1:100]; c(wq(r[i], H$w[i], .1), wq(r[i], H$w[i], .9)) }))
   data.table(star = round(100 * predict(s, N, type = "response")), bust = round(100 * predict(b, N, type = "response")), lo = round(pmax(REPL, p + z[, 1]), 1), hi = round(p + z[, 2], 1)) }
 two <- function(D, H1, H2) { D[, c("star", "bust", "lo", "hi") := odds(H1, p)]; D[, c("star2", "bust2", "lo2", "hi2") := odds(H2, p2)]; D[, `:=`(score = sc(p), score2 = sc(p2))]; D }
