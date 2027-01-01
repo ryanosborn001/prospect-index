@@ -107,7 +107,7 @@ const piece = q => {
 // ---- the wall
 const pick = {}, V = {}, cap = document.getElementById("cap"), world = document.getElementById("world"), name = n => { if (N[n]) { const [, who, t, y] = N[n]; cap.innerHTML = `${who}, <i>${t}</i>, ${y}`; } };
 KEYS.forEach(k => { const v = V[k] = document.createElement("section"); v.className = "vw " + k; v.dataset.v = k; v.inert = true; v.style.left = MAP[k][0] * GAP * 100 + "%"; v.style.top = MAP[k][1] * GAP * 100 + "%"; v.append(...VIEW[k].map(piece));
-  if (k === "home") v.append(el(`<h1 class="ttl">Prospect Index</h1>`), el(`<a class="how" href="#/about">How it works</a>`)); else if (k === "order") v.append(el(`<h1 class="ttl">Set the draft order</h1>`)); else if (k === "past") v.append(el(`<h1 class="ttl">Past drafts</h1>`));
+  if (k === "home") v.append(el(`<h1 class="ttl">Prospect Index</h1>`), el(`<div class="how"><a href="#/about">How it works</a>${document.getElementById("acct") ? `<button type="button" data-signin data-who>Sign in</button>` : ""}</div>`)); else if (k === "order") v.append(el(`<h1 class="ttl">Set the draft order</h1>`)); else if (k === "past") v.append(el(`<h1 class="ttl">Past drafts</h1>`));
   if (/lottery|draft|end|order|year/.test(k)) v.append(el(`<div class="mock"></div>`)); else if (k !== "home" && k !== "past") v.append(el(`<div class="room"><div class="leaf"></div></div>`)); world.append(v); });
 let now = "", scene = 0, off = 0; const at = [0, 0];
 function go(k) {
