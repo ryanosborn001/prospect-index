@@ -6,7 +6,7 @@ Every prospect for the 2027 NBA draft, **scored out of 100 by what past picks wi
 
 [![The Prospect Index home page: a green gallery wall where The Starry Night opens the mock draft](docs/home.jpg)](https://ryanosborn001.github.io/prospect-index/)
 
-- **177 prospects** (165 college, 12 overseas), with scores from every Division I game this season up to 29 December 2026
+- **177 prospects** (165 college, 12 overseas), with scores from every Division I game this season up to 31 December 2026
 - **Tested on eight past drafts the model never saw** (2016 to 2023): the version with the big board ranks a class better than the NBA's own draft order did (rank correlation 0.51 against 0.46)
 - **626 past picks since 2016** scored the same way, next to what they became, with the Score set against the real draft in each class
 - **One big board from nine**: public boards and mock drafts from the two weeks before New Year, averaged
