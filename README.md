@@ -7,16 +7,16 @@ Every prospect for the 2027 NBA draft, **scored out of 100 by what past picks wi
 [![The Prospect Index home page: a green gallery wall where The Starry Night opens the mock draft](docs/home.jpg)](https://ryanosborn001.github.io/prospect-index/)
 
 - **177 prospects** (165 college, 12 overseas), with scores from every Division I game this season up to 31 December 2026
-- **Tested on eight past drafts the model never saw** (2016 to 2023): the version with the big board ranks a class better than the NBA's own draft order did (rank correlation 0.51 against 0.46)
+- **Tested on eight past drafts the model never saw** (2016 to 2023): the version with the big board ranks a class better than the NBA's own draft order did (rank correlation 0.52 against 0.46)
 - **626 past picks since 2016** scored the same way, next to what they became, with the Score set against the real draft in each class
-- **One big board from nine**: public boards and mock drafts from the two weeks before New Year, averaged
+- **One big board from ten**: public boards and mock drafts from the two weeks around New Year, averaged
 
 ## The two numbers
 
 | Number | What goes in | Rank correlation on unseen classes |
 |---|---|---|
-| **Score** | Stats, age and height only. No scouting, no draft position | 0.48 |
-| **bScore** | The Score plus the big board, so what scouts think counts too | **0.51** |
+| **Score** | Stats, age and height only. No scouting, no draft position | 0.49 |
+| **bScore** | The Score plus the big board, so what scouts think counts too | **0.52** |
 | *Draft order* | *What NBA teams actually did* | *0.46* |
 | *Big board alone* | *ESPN's final board before each draft* | *0.40* |
 | *Age-adjusted BPM alone* | *A simple all-in-one college stat* | *0.38* |
@@ -59,14 +59,17 @@ Both project the same thing: a player's **best three seasons in a row in the NBA
 
 **4. The Score** (`R/models/darko_score.R`). An average of five models: ridge regressions on the main stats, on the shooting stats and on everything, and two kernel models that can follow curves. They learn from 470 drafted college players. Half of what they learn is a pick's rating and half is his place in his own class, which ranked unseen classes better than the rating alone.
 
+**Why tall picks busted.** On 381 picks from 2016 to 2023, height itself was not overrated: limiting it or dropping it made predictions worse. What the misses shared was a big man living on dunks and assisted baskets. Big men who passed and made their own shots beat their Score. Adding that one clue ("big-man skill") lifted the Score on unseen classes from 0.48 to 0.49, and from 0.38 to 0.40 on December stats. It also helped on the 2013 to 2015 classes, which the idea didn't come from, and did slightly worse on 2024 and 2025, whose careers have barely started. Steals and fouls (a stand-in for quick feet), weight, running the floor, and several clues for guards and older players were tested too and didn't help.
+
 **5. The bScore.** The same stats plus where a player sits on the big board: ESPN's final board for past classes, the consensus board for this one.
 
 **6. Early season.** In December players have about 14 games. A version trained on past picks' numbers *as they stood in December* is used now, and shifts to the full-season version by April. Scores typically move about 6 points between now and then.
 
-**7. The big board** (`py/consensus.py`). Nine public boards and mock drafts from 17 to 28 December: ESPN, CBS Sports, Tankathon, NBA Draft Room, Bleacher Report, USA Today, FanSided, Sports Gaming Rosters and Draft Class Insider.
+**7. The big board** (`py/consensus.py`). Ten public boards and mock drafts from 17 December to 1 January: ESPN Analytics, ESPN, CBS Sports, Tankathon, NBA Draft Room, Bleacher Report, USA Today, FanSided, Sports Gaming Rosters and Draft Class Insider.
 - Ranks are averaged on a log scale, so first against fifth matters more than 41st against 45th.
 - A player missing from a list is placed just past its end.
-- Left out: sites that only blend other boards (they would count twice), boards made from stats alone (the Score already has the stats) and fan votes.
+- ESPN Analytics' consensus comes from many people's mock drafts, so it counts three times.
+- Left out: other sites that blend boards (they would count twice), boards made from stats alone (the Score already has the stats) and fan votes.
 
 **8. Overseas players** (`R/models/intl_score.R`, `py/intl_leagues.py`, `py/intl_home.py`). There are too few past overseas picks to train a model on, so it learns from college players and is checked on overseas ones: 102 picks from 2013 to 2023, on their home-league and European games in the season before the draft.
 - **Competition counts.** The gap between leagues is measured from clubs that play in two at once: the same team's average margin at home and in Europe. A player's stats are then converted to what they would be against college teams. Leagues with no clubs in Europe (China, Brazil, Argentina) and lower divisions can't be measured this way, so they are set by judgement below the easiest measured league.
@@ -83,13 +86,13 @@ Every past pick is scored by models that never saw his draft class: one class is
 
 | On unseen classes, 2016 to 2023 | Rank correlation | Average DPM of its top ten |
 |---|---|---|
-| **bScore** | **0.51** | **+0.59** |
-| **Score** | 0.48 | +0.51 |
+| **bScore** | **0.52** | **+0.54** |
+| **Score** | 0.49 | +0.50 |
 | Draft order | 0.46 | +0.48 |
 | Big board alone | 0.40 | +0.45 |
 
 - **The Score, from stats alone, is about level with draft order.** Its lead is small enough to be luck. The bScore's lead is larger, but eight drafts is still a small test.
-- **On December stats** the Score manages 0.38, and 0.48 with a pre-draft board.
+- **On December stats** the Score manages 0.40, and 0.48 with a pre-draft board.
 - **Overseas picks:** rank correlation 0.70 on 40 past picks. The extra traits were chosen after looking at those same picks, so expect a little less in future.
 - **Tried and dropped** because they didn't help on unseen classes: gradient boosting, a two-part "does he make it, then how good" model, elastic net, high-school recruiting rank, other NBA ratings as the target, and adding the 2013 to 2015 classes.
 
@@ -163,7 +166,7 @@ site/                          the site itself, published by GitHub Pages
 - NBA ratings: [DARKO](https://www.darko.app/), by Kostya Medvedovsky and Andrew Patton.
 - Possession files behind the college lineup ratings: [SportsDataverse](https://www.sportsdataverse.org/) (CC BY 4.0).
 - Overseas stats and portraits: EuroLeague and EuroCup, ABA League, Global Sports Archive, published season totals, NBL, FIBA, Nanterre 92 and the league sites named in `data/intl/`.
-- Big board: the nine publications above, each linked on the site's How it works page.
+- Big board: the ten publications above, each linked on the site's How it works page.
 - Paintings: Wikimedia Commons, credited on the wall.
 - School and team logos are trademarks of their owners, used only to identify them.
 

@@ -3,6 +3,11 @@
 #   score2  the same stats plus the pre-draft big board (ESPN's own ranks for past classes, data/scouting/; the site's big board this year): average of three ridges
 # Past picks are scored by models that never saw their class. Target: R/models/darko3.R. Tests: R/models/darko_lab.R.
 source("R/models/darko_lab.R"); suppressPackageStartupMessages({ library(jsonlite); library(parallel) }); F6 <- c("bpm_aa", "dbpm", "age", "mpg", "ht", "usg"); base <- c("bpm_aa", "bpm", "dbpm", "obpm", "age", "mpg", "ht", "usg", "tpar", "ft_pct")
+# big-man skill (1 Jan 2027): passing and baskets he makes for himself, against the average tall college draftee, counted from 6-8 up and growing to 7-1. Past bigs who lived on dunks and assisted baskets fell short of their
+# Score; those who could pass and create beat it. Held-out classes: rank .479 -> .487, December .381 -> .402, error on 6-10+ 1.35 -> 1.30, and better on 2013-2015, which the idea did not come from. Capping or dropping height, steals and fouls, weight, and age x production did not help
+tallref <- sapply(c("ast_pct", "unast_pct"), function(v) { x <- CF[draft <= 2025 & ht >= 81][[v]]; c(mean(x, na.rm = TRUE), sd(x, na.rm = TRUE)) })
+bigskill <- function(D) { z <- function(v) { x <- (D[[v]] - tallref[1, v]) / tallref[2, v]; x[is.na(x)] <- 0; pmax(-3, pmin(3, x)) * D$min / (D$min + 250) }; D[, big_skill := pmin(pmax(0, fcoalesce(ht, 78) - 79) / 3, 2) * (z("ast_pct") + z("unast_pct")) / 1.5][] }
+bigskill(CF); bigskill(CE); bigskill(D0); WIDE <- c(WIDE, "big_skill"); CORE <- c(CORE, "big_skill"); base <- c(base, "big_skill")
 SH <- unique(c(base, intersect(DIC[group == "Shooting", column], WIDE)))
 C1 <- list(list(SH, L_ridge()), list(WIDE, L_ridge()), list(WIDE, L_kern(c(.25, .5, 1), c(10, 30, 100))), list(CORE, L_ridge(0, F6)), list(SH, L_kern(c(.25, .5, 1), c(10, 30, 100))))
 C2 <- list(list(c(SH, "lb"), L_ridge(0, "lb")), list(c(WIDE, "lb"), L_ridge(0, "lb")), list(c(CORE, "lb"), L_ridge(0, c(F6, "lb"))))
@@ -23,9 +28,9 @@ E0 <- tgt(copy(CE))
 
 # ---- what moved a projection: each family of stats set to the average draftee's, one family at a time
 stem <- function(v) { b <- sub("_(age|ht|sh|aa)$", "", v); ifelse(b %in% DIC$column, b, v) }
-fam <- function(v) { g <- DIC$group[match(stem(v), DIC$column)]; fcase(v == "lb", "Big board", v == "age" | grepl("_x_young$|^age_|^is_fr$", v), "Age", v == "ht", "Height", stem(v) %in% c("bpm", "est_bpm", "career_est_bpm", "est_bpm_career", "gs_avg", "obpm", "bpm_x_sos") | v == "bpm_aa", "Overall production (BPM)", v == "dbpm" | g == "Defence and activity" | v %in% c("athletic", "three_d"), "Defence and rebounding",
+fam <- function(v) { g <- DIC$group[match(stem(v), DIC$column)]; fcase(v == "lb", "Big board", v == "big_skill", "Big-man skill", v == "age" | grepl("_x_young$|^age_|^is_fr$", v), "Age", v == "ht", "Height", stem(v) %in% c("bpm", "est_bpm", "career_est_bpm", "est_bpm_career", "gs_avg", "obpm", "bpm_x_sos") | v == "bpm_aa", "Overall production (BPM)", v == "dbpm" | g == "Defence and activity" | v %in% c("athletic", "three_d"), "Defence and rebounding",
   g %in% c("Shooting") | v %in% c("tpar", "ts", "efg", "shoot_idx"), "Shooting", g == "Scoring" | v %in% c("usg", "usg_x_ts"), "Scoring and usage", g == "Playmaking" | v %in% c("feel", "pass_shoot_dribble"), "Playmaking", g == "Minutes load", "Minutes", default = "Schedule, form and other") }
-GR <- c("Overall production (BPM)", "Defence and rebounding", "Shooting", "Scoring and usage", "Playmaking", "Age", "Height", "Minutes", "Schedule, form and other", "Big board")
+GR <- c("Overall production (BPM)", "Defence and rebounding", "Shooting", "Scoring and usage", "Playmaking", "Big-man skill", "Age", "Height", "Minutes", "Schedule, form and other", "Big board")
 one <- function(tr, N, k) { pr <- make_prep(tr, k[[1]], den, kk); set.seed(1); f <- k[[2]](pr$X(tr), half(tr), tr$tw, tr$draft); X <- pr$X(N); g <- fam(colnames(X)); p <- f(X); cbind(p, sapply(GR, function(h) { if (!any(g == h)) return(rep(0, nrow(X))); Z <- X; Z[, g == h] <- 0; p - f(Z) })) }
 PAST <- CF[draft < THIS & min >= 1 & !is.na(age)]; B <- CF[draft == THIS & min >= 1 & !is.na(age)]
 J <- c(lapply(2016:2026, function(y) list("full", y)), lapply(2016:2025, function(y) list("dec", y)), list(list("nowE", 0), list("nowF", 0))); J <- unlist(lapply(J, function(j) c(lapply(1:5, function(k) c(j, 1, k)), lapply(1:3, function(k) c(j, 2, k)))), recursive = FALSE)

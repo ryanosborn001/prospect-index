@@ -2,147 +2,147 @@ rank,name,school,pos,height,age,college
 1,Tyran Stokes,Kansas,SF,6-8,19.2,1
 2,Quentin Coleman,Illinois,SG/PG,6-4,18.4,1
 3,Caleb Holt,Arizona,SG/PG,6-5,19.1,1
-4,Jordan Smith Jr.,Arkansas,SG/PG,6-2,19.3,1
-5,Stefan Joksimovic,Baskonia,PG/SG,6-8,18.1,0
-6,Motiejus Krivas,Arizona,C,7-2,22,1
+4,Motiejus Krivas,Arizona,C,7-2,22,1
+5,Jordan Smith Jr.,Arkansas,SG/PG,6-2,19.3,1
+6,Stefan Joksimovic,Baskonia,PG/SG,6-8,18.1,0
 7,Ivan Kharchenkov,Arizona,SF,6-7,20.2,1
 8,Bruce Branch III,BYU,SG/SF,6-7,18.1,1
-9,Alijah Arenas,USC,SG,6-7,19.8,1
-10,Patrick Ngongba II,Duke,C,6-11,20.8,1
-11,Colben Landrew,UConn,SG/SF,6-5,18.8,1
-12,Amari Allen,Alabama,SF,6-6,20.9,1
+9,Patrick Ngongba II,Duke,C,6-11,20.8,1
+10,Alijah Arenas,USC,SG,6-7,19.8,1
+11,Amari Allen,Alabama,SF,6-6,20.9,1
+12,Colben Landrew,UConn,SG/SF,6-5,18.8,1
 13,Thomas Haugh,Florida,SF/PF,6-9,23.4,1
 14,Braylon Mullins,UConn,SG,6-6,20.7,1
 15,Malachi Moreno,Kentucky,C,7-0,20.1,1
-16,Jordan Scott,Michigan State,SF,6-8,19.9,1
-17,David Mirkovic,Illinois,PF/SF,6-9,20.9,1
-18,Tounde Yessoufou,St. John's,SF,6-5,20.6,1
-19,Billy Richmond III,Arkansas,SG/SF,6-6,20.7,1
-20,Christian Collins,USC,SF,6-8,19.3,1
-21,Michael Ruzic,LSU,PF/C,6-10,20.2,1
-22,Luigi Suigo,Villanova,C,7-3,19.9,1
-23,Hugo Yimga-Moukouri,Nanterre,SF,,18.5,0
+16,Tounde Yessoufou,St. John's,SF,6-5,20.6,1
+17,Billy Richmond III,Arkansas,SG/SF,6-6,20.7,1
+18,Jordan Scott,Michigan State,SF,6-8,19.9,1
+19,David Mirkovic,Illinois,PF/SF,6-9,20.9,1
+20,Luigi Suigo,Villanova,C,7-3,19.9,1
+21,Hugo Yimga-Moukouri,Nanterre,SF,,18.5,0
+22,Christian Collins,USC,SF,6-8,19.3,1
+23,Jason Crowe Jr.,Missouri,SG/PG,,18.4,1
 24,Andrej Stojakovic,Illinois,SG/SF,,22.3,1
-25,Jason Crowe Jr.,Missouri,SG/PG,,18.4,1
-26,Brady Koehler,Notre Dame,PF,6-10,20.3,1
-27,Matas Vokietaitis,Texas,C,,22.1,1
-28,Dash Daniels,SE Melbourne,SG,,19,0
-29,Pryce Sandfort,Nebraska,SF,,22,1
-30,Brandon McCoy Jr.,Michigan,SG,,19.1,1
-31,Davis Fogle,Gonzaga,SG,,20.5,1
-32,Alex Condon,Florida,PF/C,6-11,22.4,1
-33,Jeremy Fears Jr.,Michigan State,PG,,21.7,1
-34,Toni Bryant,Missouri,PF,,20.1,1
-35,Austin Goosby,Texas,SG/PG,,19.1,1
-36,Tyler Tanner,Vanderbilt,PG,,20.9,1
-37,Obinna Ekezie Jr.,Louisville,C,,18.6,1
-38,Cheickh Niang,Trento,SG,,18.2,0
-39,Davion Thompson,Arkansas,PG,,18,1
-40,Shelton Henderson,Miami,SG/SF,,20.1,1
+25,Michael Ruzic,LSU,PF/C,6-10,20.2,1
+26,Tyler Tanner,Vanderbilt,PG,,20.9,1
+27,Pryce Sandfort,Nebraska,SF,,22,1
+28,Davis Fogle,Gonzaga,SG,,20.5,1
+29,Matas Vokietaitis,Texas,C,,22.1,1
+30,Austin Goosby,Texas,SG/PG,,19.1,1
+31,Miles Sadler,West Virginia,PG,,19.5,1
+32,Brandon McCoy Jr.,Michigan,SG,,19.1,1
+33,Brady Koehler,Notre Dame,PF,6-10,20.3,1
+34,Jeremy Fears Jr.,Michigan State,PG,,21.7,1
+35,Obinna Ekezie Jr.,Louisville,C,,18.6,1
+36,Dash Daniels,SE Melbourne,SG,,19,0
+37,Toni Bryant,Missouri,PF,,20.1,1
+38,Dylan Mingo,Baylor,PG/SG,,18.2,1
+39,Alex Condon,Florida,PF/C,6-11,22.4,1
+40,Caleb Gaskins,Miami,PF/SF,6-8,18.3,1
 41,Ethan Brown,Illinois,SG/PG,6-4,19.6,1
-42,Stefan Vaaks,Illinois,SG,,21.6,1
-43,Miles Sadler,West Virginia,PG,,19.5,1
-44,Caleb Gaskins,Miami,PF/SF,6-8,18.3,1
-45,Mercy Miller,Houston,SG,,21.3,1
-46,Maximo Adams,North Carolina,SF/PF,,18.9,1
+42,Na'jai Hines,UConn,C,,19.7,1
+43,Daniel Jacobsen,Purdue,C,,20.6,1
+44,Davion Thompson,Arkansas,PG,,18,1
+45,Adonis Ratliff,USC,PF/C,,19.8,1
+46,Shelton Henderson,Miami,SG/SF,,20.1,1
 47,Trey McKenney,Michigan,SG,,20.3,1
-48,Adonis Ratliff,USC,PF/C,,19.8,1
-49,Joseph Tugler,Houston,PF/C,,22,1
-50,Cameron Williams,Duke,PF,7-0,19.7,1
-51,Daniel Jacobsen,Purdue,C,,20.6,1
-52,Milan Momcilovic,Kentucky,PF,,22.2,1
-53,Sebastian Rancik,Florida State,PF,,21,1
-54,Sayon Keita,North Carolina,C,,18.8,1
-55,Collin Chandler,BYU,SG,,22.9,1
-56,Baba Oladotun,Maryland,SF,,18,1
-57,Dame Sarr,Duke,SG/SF,,20.5,1
-58,Rueben Chinyelu,Florida,C,,23.2,1
-59,Amare Bynum,Ohio State,PF,,19.9,1
-60,Dylan Mingo,Baylor,PG/SG,,18.2,1
-61,Anthony Thompson,Ohio State,SF,6-9,18.9,1
-62,Paul McNeil Jr.,NC State,SG,,20.7,1
-63,Tim Ibukunoluwa,Siena,SF,6-8,19.5,1
-64,Flory Bidunga,Louisville,C,,21.6,1
-65,Cameron Houindo,Cedevita,PF,,18.9,0
-66,John Mobley Jr.,Ohio State,G,6-2,21.3,1
-67,Na'jai Hines,UConn,C,,19.7,1
-68,Miikka Muurinen,Arkansas,PF,,19.8,1
-69,Micah Robinson,TCU,G,,21.3,1
-70,Sam Lewis,Virginia,SG/SF,,22,1
-71,JJ Andrews,Arkansas,SF,6-6,19.3,1
-72,Kanon Catchings,Georgia,SF,,21.3,1
-73,Joe Philon III,UCLA,F,6-8,19.1,1
-74,Matt Able,North Carolina,SG,,20.4,1
-75,Kayden Mingo,Baylor,PG,,19.9,1
-76,Gavin Placide,Wake Forest,PF,,20.2,1
-77,Silas Demary Jr.,UConn,PG,,22.5,1
-78,Klark Riethauser,Élan Chalon,SG,6-8,19.2,0
-79,Hamad Mousa,Cal Poly,G,6-8,21.3,1
+48,Maximo Adams,North Carolina,SF/PF,,18.9,1
+49,Dame Sarr,Duke,SG/SF,,20.5,1
+50,Stefan Vaaks,Illinois,SG,,21.6,1
+51,Joseph Tugler,Houston,PF/C,,22,1
+52,Flory Bidunga,Louisville,C,,21.6,1
+53,Rueben Chinyelu,Florida,C,,23.2,1
+54,Cheickh Niang,Trento,SG,,18.2,0
+55,Mercy Miller,Houston,SG,,21.3,1
+56,Paul McNeil Jr.,NC State,SG,,20.7,1
+57,Collin Chandler,BYU,SG,,22.9,1
+58,Sebastian Rancik,Florida State,PF,,21,1
+59,Cameron Williams,Duke,PF,7-0,19.7,1
+60,Milan Momcilovic,Kentucky,PF,,22.2,1
+61,Sayon Keita,North Carolina,C,,18.8,1
+62,Tim Ibukunoluwa,Siena,SF,6-8,19.5,1
+63,Anthony Thompson,Ohio State,SF,6-9,18.9,1
+64,Baba Oladotun,Maryland,SF,,18,1
+65,Amare Bynum,Ohio State,PF,,19.9,1
+66,Silas Demary Jr.,UConn,PG,,22.5,1
+67,Kayden Mingo,Baylor,PG,,19.9,1
+68,Abdou Toure,Arkansas,SF,6-5,19.0,1
+69,JJ Andrews,Arkansas,SF,6-6,19.3,1
+70,Cameron Houindo,Cedevita,PF,,18.9,0
+71,Matt Able,North Carolina,SG,,20.4,1
+72,Gavin Placide,Wake Forest,PF,,20.2,1
+73,John Mobley Jr.,Ohio State,G,6-2,21.3,1
+74,Miikka Muurinen,Arkansas,PF,,19.8,1
+75,Micah Robinson,TCU,G,,21.3,1
+76,Sam Lewis,Virginia,SG/SF,,22,1
+77,Kanon Catchings,Georgia,SF,,21.3,1
+78,Miles Byrd,Providence,SG,,22.4,1
+79,Kashie Natt,Oklahoma State,G,6-3,23.9,1
 80,Roman Domon,Murray State,SG,,21.2,1
-81,Neoklis Avdalas,North Carolina,SF,,20.9,1
-82,Kashie Natt,Oklahoma State,G,6-3,23.9,1
-83,Marc-Owen Fodzo-Dada,France,,6-3,20.6,0
-84,Amani Hansberry,Virginia Tech,F,6-8,22.6,1
-85,Kellen Thames,Saint Louis,G,6-6,22.6,1
-86,Moustapha Thiam,Michigan,C,,20.8,1
-87,Blue Cain,Georgia,G,,22.6,1
-88,Tomislav Ivisic,Illinois,C,,23.4,1
-89,Paulius Murauskas,Arizona State,PF,,22.8,1
-90,Eric Reibe,USC,C,,20.5,1
-91,Mason Falslev,Utah State,SG,,25.1,1
-92,Nik Khamenia,UConn,SF/PF,,20,1
-93,Somto Cyril,Miami,C,,21.3,1
-94,Miles Byrd,Providence,SG,,22.4,1
-95,Cruz Davis,Texas Tech,G,,22.6,1
-96,David Punch,Texas,PF,,20.4,1
-97,Johann Grunloh,Virginia,C,,21.3,1
-98,Dedan Thomas Jr.,Houston,PG,,21.3,1
-99,Juke Harris,Tennessee,SG,6-7,21.9,1
-100,JT Toppin,Texas Tech,PF,6-9,22.0,1
-101,Adam Atamna,Ulm,SG,,,0
-102,Cayden Boozer,Duke,PG,6-4,19.9,1
-103,Ian Jackson,St. John's,SG,6-5,22.3,1
-104,Pavle Backo,Mega Basket,C,6-11,19.9,0
-105,Rob Wright III,BYU,PG,,21.1,1
-106,Coen Carr,Michigan State,SF/PF,6-6,22.6,1
-107,J.P. Estrella,Michigan,F,,22.6,1
-108,Bastien Grasshoff,Le Mans,SG,,19.5,0
-109,Baye Ndongo,Pittsburgh,PF/C,,24,1
-110,Dante Allen,Miami,SG,,20.2,1
-111,Elliot Cadeau,Michigan,PG,6-1,22.8,1
-112,Mouhamed Faye,Paris Basket,PF/C,,21.9,0
-113,Xavier Booker,UCLA,PF,6-11,22.8,1
-114,Nasir Meyer,Wyoming,SG/SF,6-7,20.3,1
-115,Marcis Ponder,Florida State,C,7-0,19.1,1
-116,Karter Knox,Louisville,SG/SF,,21.6,1
-117,Jayden Ross,UConn,SG/SF,,22.4,1
-118,Isaiah Johnson,Texas,PG,,19.6,1
-119,Zvonimir Ivisic,Illinois,C,,23.4,1
-120,KJ Lewis,USC,SG,,22.4,1
-121,Mantas Juzenas,Saint Mary's,G,6-6,20.3,1
-122,Tahaad Pettiford,Auburn,PG,6-1,21.9,1
-123,Abdou Toure,Arkansas,SF,6-5,19.0,1
-124,Kanaan Carlyle,Florida Atlantic,PG/SG,6-3,22.7,1
-125,Jake Hall,New Mexico,G,6-4,20.3,1
-126,Darius Ratliff,USC,C,7-0,19.1,1
-127,Kwame Evans Jr.,Villanova,PF,6-10,22.9,1
-128,Magoon Gwath,DePaul,C,7-0,21.9,1
-129,Xavier Edmonds,TCU,PF,,22.6,1
-130,John Blackwell,Duke,SG,,22,1
-131,Swann Penda,Le Mans,SF/PF,,18.8,0
-132,Trevin Jirak,Iowa,C,6-11,20.3,1
-133,Aden Holloway,Alabama,SG/PG,,22.3,1
-134,Tyrin Jones,UNLV,F,6-10,20.3,1
-135,Arafan Diane,Houston,C,7-0,19.1,1
-136,Pharrel Payne,Maryland,C,,22.3,1
-137,Braden Huff,Gonzaga,PF/C,,23.3,1
-138,Rodney Rice,USC,SG,,24.1,1
-139,Chandler Bing,Vanderbilt,F,6-6,20.3,1
-140,PJ Haggerty,Texas A&M,SG,,22.7,1
-141,William Berg,Wichita State,C,,23.6,1
-142,Josh Irving,Texas A&M,F,,19.1,1
-143,Chase Foster,Pittsburgh,F,6-9,19.1,1
-144,Money Williams,Boston College,G,6-4,22.6,1
+81,Klark Riethauser,Élan Chalon,SG,6-8,19.2,0
+82,Joe Philon III,UCLA,F,6-8,19.1,1
+83,Hamad Mousa,Cal Poly,G,6-8,21.3,1
+84,Arafan Diane,Houston,C,7-0,19.1,1
+85,Neoklis Avdalas,North Carolina,SF,,20.9,1
+86,Marc-Owen Fodzo-Dada,France,,6-3,20.6,0
+87,Amani Hansberry,Virginia Tech,F,6-8,22.6,1
+88,Kellen Thames,Saint Louis,G,6-6,22.6,1
+89,Moustapha Thiam,Michigan,C,,20.8,1
+90,Blue Cain,Georgia,G,,22.6,1
+91,Tomislav Ivisic,Illinois,C,,23.4,1
+92,Paulius Murauskas,Arizona State,PF,,22.8,1
+93,Jake Hall,New Mexico,G,6-4,20.3,1
+94,Juke Harris,Tennessee,SG,6-7,21.9,1
+95,Eric Reibe,USC,C,,20.5,1
+96,Mason Falslev,Utah State,SG,,25.1,1
+97,Nik Khamenia,UConn,SF/PF,,20,1
+98,Somto Cyril,Miami,C,,21.3,1
+99,Cruz Davis,Texas Tech,G,,22.6,1
+100,David Punch,Texas,PF,,20.4,1
+101,Johann Grunloh,Virginia,C,,21.3,1
+102,Dedan Thomas Jr.,Houston,PG,,21.3,1
+103,Isaiah Johnson,Texas,PG,,19.6,1
+104,Trevin Jirak,Iowa,C,6-11,20.3,1
+105,JT Toppin,Texas Tech,PF,6-9,22.0,1
+106,Bastien Grasshoff,Le Mans,SG,,19.5,0
+107,Adam Atamna,Ulm,SG,,,0
+108,Cayden Boozer,Duke,PG,6-4,19.9,1
+109,Ian Jackson,St. John's,SG,6-5,22.3,1
+110,Pavle Backo,Mega Basket,C,6-11,19.9,0
+111,Rob Wright III,BYU,PG,,21.1,1
+112,Coen Carr,Michigan State,SF/PF,6-6,22.6,1
+113,J.P. Estrella,Michigan,F,,22.6,1
+114,Money Williams,Boston College,G,6-4,22.6,1
+115,Baye Ndongo,Pittsburgh,PF/C,,24,1
+116,Darius Ratliff,USC,C,7-0,19.1,1
+117,Dante Allen,Miami,SG,,20.2,1
+118,Elliot Cadeau,Michigan,PG,6-1,22.8,1
+119,Mouhamed Faye,Paris Basket,PF/C,,21.9,0
+120,Xavier Booker,UCLA,PF,6-11,22.8,1
+121,Nasir Meyer,Wyoming,SG/SF,6-7,20.3,1
+122,Marcis Ponder,Florida State,C,7-0,19.1,1
+123,Karter Knox,Louisville,SG/SF,,21.6,1
+124,Jayden Ross,UConn,SG/SF,,22.4,1
+125,Zvonimir Ivisic,Illinois,C,,23.4,1
+126,KJ Lewis,USC,SG,,22.4,1
+127,Mantas Juzenas,Saint Mary's,G,6-6,20.3,1
+128,Tahaad Pettiford,Auburn,PG,6-1,21.9,1
+129,Kanaan Carlyle,Florida Atlantic,PG/SG,6-3,22.7,1
+130,Kwame Evans Jr.,Villanova,PF,6-10,22.9,1
+131,Magoon Gwath,DePaul,C,7-0,21.9,1
+132,Xavier Edmonds,TCU,PF,,22.6,1
+133,John Blackwell,Duke,SG,,22,1
+134,Swann Penda,Le Mans,SF/PF,,18.8,0
+135,Aden Holloway,Alabama,SG/PG,,22.3,1
+136,Tyrin Jones,UNLV,F,6-10,20.3,1
+137,Pharrel Payne,Maryland,C,,22.3,1
+138,Braden Huff,Gonzaga,PF/C,,23.3,1
+139,Rodney Rice,USC,SG,,24.1,1
+140,Chandler Bing,Vanderbilt,F,6-6,20.3,1
+141,PJ Haggerty,Texas A&M,SG,,22.7,1
+142,William Berg,Wichita State,C,,23.6,1
+143,Josh Irving,Texas A&M,F,,19.1,1
+144,Chase Foster,Pittsburgh,F,6-9,19.1,1
 145,Mario Saint-Supery,Gonzaga,G,6-3,,1
 146,Massamba Diop,Gonzaga,C,7-1,20.3,1
 147,Chance Mallory,Virginia,G,5-10,20.3,1
