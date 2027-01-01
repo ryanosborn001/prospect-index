@@ -679,7 +679,9 @@
 
   // once the first view is up: school logos, My board's rows and the comparison sums, one small job per quiet moment
   const later = window.requestIdleCallback || (f => setTimeout(f, 50));
-  const soon = () => idle(() => { for (const i in SCH) want(logoU(i, "500-dark")); const all = [myRows, () => window.COMPS && window.COMPS(KIT, P[0]), scale]; (function next() { const f = all.shift(); if (f) later(() => { f(); next(); }); })(); });
+  // the schools' logos are fetched once someone points at a way in, not while the front page is loading
+  const badges = e => { if (e && e.type === "pointerover" && !e.target.closest?.('a[href^="#/"]')) return; ["pointerover", "hashchange"].forEach(n => removeEventListener(n, badges)); for (const i in SCH) want(logoU(i, "500-dark")); };
+  const soon = () => idle(() => { if (window.WALL.now === "home") ["pointerover", "hashchange"].forEach(n => addEventListener(n, badges, { passive: true })); else badges(); const all = [myRows, () => window.COMPS && window.COMPS(KIT, P[0]), scale]; (function next() { const f = all.shift(); if (f) later(() => { f(); next(); }); })(); });
   // pointing at a link to a player fetches his photo
   const point = e => { const a = e.target.closest && e.target.closest('a[href^="#/"]'); if (!a) return; const w = where(a.getAttribute("href")); if (w.p) warm(w.p); };
   ["pointerover", "pointerdown", "focusin"].forEach(n => document.addEventListener(n, point, { passive: true }));

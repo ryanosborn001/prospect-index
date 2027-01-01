@@ -86,14 +86,21 @@ function gilt(w, h, f, kind) {
 // a frame is drawn once onto a canvas, so moving it costs nothing
 const root = document.documentElement, el = h => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstChild; };
 const later = new Map(), dry = e => { const w = e.offsetWidth, h = e.offsetHeight, f = parseFloat(getComputedStyle(e).getPropertyValue("--f")), c = e.firstChild, z = Math.min(2, devicePixelRatio || 1); if (!w || !h || !f) return; const i = new Image(); i.onload = () => { c.width = w * z; c.height = h * z; c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); e.classList.add("hung"); }; i.src = gilt(w, h, f, +e.dataset.k); };
-const RO = new ResizeObserver(L => L.forEach(({ target: e }) => { clearTimeout(later.get(e)); if (e.classList.contains("hung")) later.set(e, setTimeout(dry, 120, e)); else dry(e); }));
+const RO = new ResizeObserver(L => L.forEach(({ target: e }) => { clearTimeout(later.get(e)); if (e.classList.contains("hung")) later.set(e, setTimeout(dry, 120, e)); else dry(e); const i = e.querySelector("img[data-w]"); if (i && wide(i) > +i.dataset.w && !Q.includes(i)) { Q.push(i); first(); } }));
+const seen = new Set(), hang = k => { if (!seen.has(k)) { seen.add(k); V[k].querySelectorAll(".pc").forEach(e => RO.observe(e)); } };
 
-// ---- pictures: the open view first, then its neighbours, then the rest, three at a time. Each is decoded before it is shown
+// ---- pictures: the open view first. The views next to it wait until the page has loaded, and the rest until someone gets near them. Each is decoded before it is shown
 const Q = [], src = (n, w) => { const f = N[n][0]; return `https://upload.wikimedia.org/wikipedia/commons/thumb/${f}/${w}px-${f.split("/")[2]}`; }, BIG = /starry|tuileries|night|almond|races|lunch|galette|jatte|cards|boulevard|gare|venice|crows|rouge|yellow|cypress|bedroom|irises|regatta|garden|sailing|europe|concorde|bathers|victoire/;
-const old = n => { const f = decodeURIComponent(N[n][0].split("/")[2]); return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=960`; }; let busy = 0;
+const old = n => { const f = decodeURIComponent(N[n][0].split("/")[2]); return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=960`; }; let busy = 0, calm = false;
+// width over height of each painting, so the smallest copy that is still sharp in its frame can be asked for. 0 = not shown at this window size
+const ASP = { almond: 1.27, balcony: .72, ballet: .87, bar: 1.37, boating: 1.3, boulevard: 1.27, cards: 1.22, circus: .8, concorde: 1.41, cradle: .82, crows: 2.1, cypress: 1.28, dance: 1.32, europe: 1.36, floor: 1.42, galette: 1.34, garden: 1.33, gare: 1.37, jatte: 1.5, lilies: 3.01, lunch: 1.35, night: 1.27, orchestra: .82, parasol: .81, paris: 1.32, races: 1.96, regatta: 1.55, rhone: 1.29, rocket: .75, rouge: 1.14, sailing: 1.32, starry: 1.26, suicide: 1.23, sunrise: 1.29, terrace: .76, tuileries: 1.57, venice: 1.41, victoire: 1.38, window: .68, yellow: 1.29, zola: .76 };
+const wide = i => { const n = i.dataset.n, top = BIG.test(n) && !phone && !i.dataset.s ? 1280 : 960, w = i.clientWidth, need = Math.max(w, i.clientHeight * (ASP[n] || 2)) * Math.min(2, devicePixelRatio || 1); return !w ? 0 : ASP[n] && need <= 520 ? 500 : need <= 990 ? 960 : top; };
+const rank = i => { const v = i.closest(".vw"), k = v && v.dataset.v; return k === now ? 0 : now && NEAR[now].includes(k) ? 1 : 9; };
 const show = i => (i.decode ? i.decode() : Promise.resolve()).catch(() => {}).then(() => i.classList.add("in"));
-function feed() { while (busy < 3 && Q.length) { const i = Q.shift(); busy++; const n = i.dataset.n; let t = 0; const end = ok => { if (!ok && t < 5) { t++; return setTimeout(() => { i.src = t % 2 ? old(n) : src(n, 960); }, 400 * t); } i.onload = i.onerror = null; busy--; if (ok) show(i); feed(); }; i.onload = () => end(1); i.onerror = () => end(0); i.src = src(n, BIG.test(n) && !phone && !i.dataset.s ? 1280 : 960); } }
-const first = k => { const L = [k, ...NEAR[k]], at = i => { const p = L.indexOf(i.closest(".vw").dataset.v); return p < 0 ? 9 : p; }; Q.sort((a, b) => at(a) - at(b)); feed(); };
+function feed() { while (Q.length) { const r = rank(Q[0]); if (r > 1 || r && !calm || busy >= (r ? 3 : 8)) return; const i = Q.shift(), n = i.dataset.n, w = wide(i); i.dataset.w = w; if (!w) continue; busy++; if (!r && n === VIEW[now][0].n) i.fetchPriority = "high"; let t = 0; const end = ok => { if (!ok && t < 5) { t++; return setTimeout(() => { i.src = t % 2 ? old(n) : src(n, 960); }, 400 * t); } i.onload = i.onerror = null; busy--; if (ok) show(i); feed(); }; i.onload = () => end(1); i.onerror = () => end(0); i.src = src(n, w); } }
+const first = () => { Q.sort((a, b) => rank(a) - rank(b)); feed(); };
+const idle = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 60), around = () => { if (calm) (function next(L) { if (L.length) idle(() => { hang(L[0]); next(L.slice(1)); }); })(NEAR[now]); };
+addEventListener("load", () => setTimeout(() => { calm = true; around(); first(); }, 200), { once: true });
 
 // Ryan Osborn's signature, painted into the corner of one picture
 const RYAN = `<svg class="ro" viewBox="40 8 198 136" role="img" aria-label="Signed RO"><path d="M52 138C60 104 70 66 82 30M44 48C62 22 112 8 122 32C130 54 98 76 74 80C92 84 100 108 118 122C138 136 150 108 156 86C164 54 192 34 210 50C228 68 214 112 186 122C160 130 148 104 160 78C170 56 196 46 232 52"/></svg>`;
@@ -102,23 +109,24 @@ const piece = q => {
   if (q.F) ["--fx", "--fy", "--fw", "--fh"].forEach((k, i) => set(k, q.F[i] + "%")); if (q.s) set("--t", `clamp(${q.s * .6}px,${(q.s / 14.4).toFixed(2)}vw,${q.s * 1.3}px)`);
   e.innerHTML = `<canvas class="fr"></canvas><span class="im">${q.n ? `<img alt="" data-n="${q.n}"${q.F && q.F[2] < 24 && !go ? ` data-s="1"` : ""} style="object-position:${q.p || "50% 50%"}" draggable="false">` : ""}${go ? `<span class="lab"><b>${q.t}</b>${q.id ? "<em></em>" : ""}</span>` : ""}${q.ro ? RYAN : ""}</span>`;
   if (q.n) Q.push(e.querySelector("img")); if (q.go) { e.href = q.go; e.draggable = false; } if (q.id) e.onclick = () => pick[q.id](); if (go) e.onfocus = () => name(q.n);
-  RO.observe(e); return e; };
+  return e; };
 
 // ---- the wall
+let now = "";
 const pick = {}, V = {}, cap = document.getElementById("cap"), world = document.getElementById("world"), name = n => { if (N[n]) { const [, who, t, y] = N[n]; cap.innerHTML = `${who}, <i>${t}</i>, ${y}`; } };
 KEYS.forEach(k => { const v = V[k] = document.createElement("section"); v.className = "vw " + k; v.dataset.v = k; v.inert = true; v.style.left = MAP[k][0] * GAP * 100 + "%"; v.style.top = MAP[k][1] * GAP * 100 + "%"; v.append(...VIEW[k].map(piece));
   if (k === "home") v.append(el(`<h1 class="ttl">Prospect Index</h1>`), el(`<div class="how"><a href="#/about">How it works</a>${document.getElementById("acct") ? `<button type="button" data-signin data-who>Sign in</button>` : ""}</div>`)); else if (k === "order") v.append(el(`<h1 class="ttl">Set the draft order</h1>`)); else if (k === "past") v.append(el(`<h1 class="ttl">Past drafts</h1>`));
   if (/lottery|draft|end|order|year/.test(k)) v.append(el(`<div class="mock"></div>`)); else if (k !== "home" && k !== "past") v.append(el(`<div class="room"><div class="leaf"></div></div>`)); world.append(v); });
-let now = "", scene = 0, off = 0; const at = [0, 0];
+let scene = 0, off = 0; const at = [0, 0];
 function go(k) {
   const s = /^s(\d)/.exec(k), v = s ? "draft" : k;
-  if (s && +s[1] !== scene) { scene = +s[1]; const [n, p, fk] = SC[scene], was = V.draft.querySelectorAll(".a"), e = piece({ n, at: "a", p, k: fk, f: 27 }); V.draft.prepend(e); const i = Q.pop(); if (i) { i.onload = () => show(i); i.src = src(n, 960); } e.style.zIndex = 1; e.animate([{ transform: "translateY(-125%)" }, { transform: "none" }], { duration: rm || now !== v ? 1 : 460, easing: "cubic-bezier(.5,0,.1,1)" }).onfinish = () => { was.forEach(o => o.remove()); e.style.zIndex = ""; }; }
+  if (s && +s[1] !== scene) { scene = +s[1]; const [n, p, fk] = SC[scene], was = V.draft.querySelectorAll(".a"), e = piece({ n, at: "a", p, k: fk, f: 27 }); V.draft.prepend(e); RO.observe(e); const i = Q.pop(); if (i) { i.onload = () => show(i); i.src = src(n, 960); } e.style.zIndex = 1; e.animate([{ transform: "translateY(-125%)" }, { transform: "none" }], { duration: rm || now !== v ? 1 : 460, easing: "cubic-bezier(.5,0,.1,1)" }).onfinish = () => { was.forEach(o => o.remove()); e.style.zIndex = ""; }; }
   name(v === "draft" ? SC[scene][0] : VIEW[v][0].n); if (v === now) return;
   const [x, y] = MAP[v], far = Math.hypot(x - at[0], y - at[1]), ms = rm || !now ? 0 : Math.min(900, 540 + 90 * far), away = now; at[0] = x; at[1] = y; now = v; document.body.dataset.view = v;
   KEYS.forEach(q => { V[q].inert = q !== v; if (q === v || q === away) V[q].classList.add("on"); });
   world.style.transition = ms ? `transform ${ms}ms cubic-bezier(.6,.02,.12,1)` : "none"; world.style.transform = `translate3d(${-x * GAP * 100}%,${-y * GAP * 100}%,0)`; root.classList.add("sliding");
-  clearTimeout(off); off = setTimeout(() => { root.classList.remove("sliding"); KEYS.forEach(q => { V[q].classList.toggle("on", q === v || NEAR[v].includes(q)); if (q !== v) { const r = V[q].querySelector(".leaf,.mock"); if (r && r.firstChild) r.replaceChildren(); } }); }, ms + 60);
-  first(v);
+  clearTimeout(off); off = setTimeout(() => { root.classList.remove("sliding"); KEYS.forEach(q => { V[q].classList.toggle("on", q === v || NEAR[v].includes(q)); if (q !== v) { const r = V[q].querySelector(".leaf,.mock"); if (r && r.firstChild) r.replaceChildren(); } }); around(); }, ms + 60);
+  hang(v); first();
 }
 // a player's own photo hangs where the painting would
 function portrait(us, tint, ini, who) { const m = V.player.querySelector(".a1 .im"); m.style.background = tint; m.innerHTML = `<i>${ini}</i>`; if (!us.length) return; const i = new Image(); let k = 0; i.alt = who; i.onload = () => m.classList.add("ok"); i.onerror = () => { if (us[++k]) i.src = us[k]; else i.remove(); }; m.classList.remove("ok"); i.className = "in"; i.src = us[0]; m.append(i); }
