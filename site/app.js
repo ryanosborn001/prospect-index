@@ -38,6 +38,8 @@
     if (p.mpg != null) [["ppg", "pts40"], ["rpg", "reb40"], ["apg", "ast40"]].forEach(([a, b]) => { if (p[a] == null && p[b] != null) p[a] = p[b] * p.mpg / 40; });
     if (p.age_bonus == null && p.bpm_aa != null) p.age_bonus = p.bpm_aa - p.bpm;
   });
+  // BPM+ split into its two ends. The ageing curve only has a total; 85% of college players' yearly gain is on offence, measured on 3,778 pairs of seasons
+  const OFF_SHARE = .85; [...P, ...PAST].forEach(p => { if (p.bpm_aa_p == null || p.obpm_p == null) return; p.obpm_aa_p = p.obpm_p + OFF_SHARE * (p.bpm_aa_p - p.bpm_p); p.dbpm_aa_p = p.bpm_aa_p - p.obpm_aa_p; });
   // past overseas picks with a Score (intlscore.js). Kept apart from PAST: no college stats, so they stay out of percentiles, similar players and Score bands
   const OVER = (IS.past || []).map(o => { const pg = k => o[k] / o.g; return { ...o, past: true, ov: true, key: `past/${o.draft}/pick${o.pick}`, school: "Overseas", sid: null, pos: "–", ht: `${Math.floor(o.ht / 12)}-${Math.floor(o.ht % 12)}`, hin: o.ht, grp: o.ht >= 82 ? "big" : o.ht >= 79 ? "wing" : "guard", min: null, omin: o.min, g: o.g, mpg: o.min / o.g, ppg: pg("pts"), rpg: pg("reb"), apg: pg("ast"), stl40: o.stl * 40 / o.min, blk40: o.blk * 40 / o.min,
     ar3: o.nba_min > 0 ? o.y : null, ar3f: o.nba_min > 0 && PAST.some(p => p.draft === o.draft && p.ar3f), nba: o.nba_min > 0 || o.team ? { team: o.team } : null, nid: o.eid }; }), OLD = [...PAST, ...OVER];
@@ -215,7 +217,7 @@
 
   // ---------------- a sortable list. Column widths are fixed, so nothing shifts while rows fill in: a screenful straight away, the rest right after
   const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 300 }) : f => setTimeout(f, 0);
-  const FIT = { cmp: 60, shown: 32, draft: 42, pick: 36, name: 144, school: 110, pos: 48, ht: 36, age: 40, score: 48, score2: 53, ar3: 84, gap: 55, star2: 39, bust2: 39, bpm_p: 44, bpm_aa_p: 50, d_ts: 42, d_tp_pct: 42, d_ft_pct: 42, min: 54 };   // shares of the width in the Detailed view
+  const FIT = { cmp: 60, shown: 32, draft: 42, pick: 36, name: 142, school: 104, pos: 54, ht: 38, age: 46, score: 48, score2: 53, ar3: 84, gap: 54, star2: 38, bust2: 38, bpm_p: 44, bpm_aa_p: 48, obpm_aa_p: 54, dbpm_aa_p: 54, d_ts: 42, d_tp_pct: 42, d_ft_pct: 42, min: 54 };   // shares of the width in the Detailed view
   let list = null;
   function List(o) {
     const L = { need: 0, ...o };
@@ -224,7 +226,7 @@
     L.mount = () => {
       list = L; const C = L.C = L.cols().map(c => ({ get: p => p[c.k], ...c })), wide = c => phone.matches && c.pw || c.w;
       const fit = L.fit && L.fit() ? C.map(c => FIT[c.k] || 45) : null, all = fit && fit.reduce((a, b) => a + b);   // fit: every column shares the width of the panel, so nothing runs off the side
-      const full = fit ? 1100 : C.reduce((t, c) => t + (wide(c) || 180), 0); app.style.setProperty("--tw", full + "px"); document.getElementById("list").innerHTML = `<table class="list${fit ? " fit" : ""}" style="min-width:${full}px"><colgroup>${C.map((c, i) => `<col class="k-${c.k}"${fit ? ` style="width:${(fit[i] / all * 100).toFixed(3)}%"` : wide(c) ? ` style="width:${wide(c)}px"` : ""}>`).join("")}</colgroup><thead><tr>${C.map(c => `<th class="${c.c || "r"} c-${c.k}" data-sort="${c.k}">${c.t ? tl(c.l, c.t) : `<span tabindex="0">${c.l}</span>`}</th>`).join("")}</tr></thead><tbody id="rows"></tbody></table>`;
+      const full = fit ? 1200 : C.reduce((t, c) => t + (wide(c) || 180), 0); app.style.setProperty("--tw", full + "px"); document.getElementById("list").innerHTML = `<table class="list${fit ? " fit" : ""}" style="min-width:${full}px"><colgroup>${C.map((c, i) => `<col class="k-${c.k}"${fit ? ` style="width:${(fit[i] / all * 100).toFixed(3)}%"` : wide(c) ? ` style="width:${wide(c)}px"` : ""}>`).join("")}</colgroup><thead><tr>${C.map(c => `<th class="${c.c || "r"} c-${c.k}" data-sort="${c.k}">${c.t ? tl(c.l, c.t) : `<span tabindex="0">${c.l}</span>`}</th>`).join("")}</tr></thead><tbody id="rows"></tbody></table>`;
       const tb = document.getElementById("rows"), of = e => { const tr = e.target.closest("tr[data-id]"); return tr && byAddr.get(tr.dataset.id); };
       const sort = th => { const k = th.dataset.sort; if (L.sort === k) L.dir *= -1; else { L.sort = k; L.dir = L.C.find(c => c.k === k).up ? 1 : -1; } L.draw(1); };
       const hd = document.querySelector("#list thead"); hd.onclick = e => { const th = e.target.closest("th"); if (th) sort(th); };
@@ -262,6 +264,7 @@
     school: { k: "school", l: "School", w: 152, c: "sch", up: 1, get: p => p.school && fold(p.school), h: (p, z) => `${mark(p.sid, z)}<span>${esc(p.school ?? "–")}</span>` },
     pos: { k: "pos", l: "Pos", w: 72, c: "l", up: 1, get: p => p.pos === "–" ? null : p.pos, h: p => esc(p.pos) }, age: { k: "age", l: "Age", w: 54, up: 1, t: TIP.age, h: ageOf },
     score: { k: "score", l: "Score", w: 68, pw: 62, t: TIP.score, h: p => sc(p.score) }, r3: num("r3", "3-yr DPM", 78), score2: { k: "score2", l: "bScore", w: 74, pw: 70, t: TIP.score2, h: p => sc(p.score2) }, star: { k: "star2", l: "Star", w: 62, t: TIP.star, h: p => pc0(p.star2) }, bust: { k: "bust2", l: "Bust", w: 62, up: 1, t: TIP.bust, h: p => pc0(p.bust2) }, bpm: { ...num("bpm_p", "BPM", 60), t: TIP.bpm }, bpm_aa: { ...num("bpm_aa_p", "BPM+", 66), t: `Age-adjusted BPM. ${TIP.bpm_aa}` },
+    obpm_aa: { ...num("obpm_aa_p", "OBPM+", 72), t: "Offensive part of BPM+. Offence gets 85% of the age adjustment, its share of college players' yearly improvement." }, dbpm_aa: { ...num("dbpm_aa_p", "DBPM+", 72), t: "Defensive part of BPM+. Positive = good. Defence gets 15% of the age adjustment." },
     onet: num("onet", "Off. net", 70), dnet: num("dnet", "Def. net", 70), net: num("net", "Net pts", 68), net_aa: num("net_aa", "Age-adj. net pts", 116)
   };
   const nameCol = sub => ({ k: "name", l: "Player", pw: 172, c: "who", up: 1, get: p => fold(p.name), h: p => `<a href="#/${p.key}">${nm(p.name)}</a><small>${sub(p)}</small>` });
@@ -301,7 +304,7 @@
       const gap = { k: "gap", l: n ? "v board" : "v pick", w: 92, pw: 76, t: n ? "Places the Score ranks him above (+) or below (−) the big board, among players with a Score." : "Places the Score ranks him above (+) or below (−) his draft position, among scored players in his class.", tone: 1, h: p => p.gap == null ? "–" : p.gap ? sg(p.gap, 0) : "0" };
       const nba = n ? [] : [{ ...num("ar3", full && !sm ? "3-yr DPM" : "Best 3-yr DPM", 122), pw: 112, h: p => act3(p) }];
       const stat = DS.map(([k, l, dir, t]) => ({ k: "d_" + k, l, w: 70, t: `${t}${F.as === "pct" ? ` Percentile at his position${dir < 0 ? ", high = few" : ""}.` : ""}`, get: p => F.as === "pct" ? pctOf(p, k, dir) : p[k], h: p => { const q = pctOf(p, k, dir), v = F.as === "pct" ? q : p[k]; return v == null ? "–" : `<span class="${small(p) ? "" : fewAtt(p, k) ? "dim" : shade(q, dir)}">${F.as === "pct" ? v : fx(v)}</span>`; } }));
-      const bpm = [COL.bpm, COL.bpm_aa].map(c => ({ ...c, tone: 0, h: p => `<span class="${small(p) ? "" : shade(pctOf(p, c.k, 1), 1)}">${sg(p[c.k])}</span>` }));
+      const bpm = [COL.bpm, COL.bpm_aa, COL.obpm_aa, COL.dbpm_aa].map(c => ({ ...c, tone: 0, h: p => `<span class="${small(p) ? "" : shade(pctOf(p, c.k, 1), 1)}">${sg(p[c.k])}</span>` }));
       const cmp = n && !sm ? [{ k: "cmp", l: "Compare", w: TICKW, c: "l", get: p => F.cmp.includes(p.key) ? 0 : 1, up: 1, h: p => `<button type="button" class="ctick" data-cmp="${p.key}" aria-pressed="${F.cmp.includes(p.key)}" aria-label="Compare ${esc(p.name)}">${I.check}</button>` }] : [];
       if (sm) return [...first, who, COL.score, COL.score2, gap, COL.star, COL.bust, ...nba, ...(full ? [...bpm, ...stat, min] : []), COL.age, ht, COL.pos];
       return [...cmp, ...first, who, { ...COL.school, w: n ? 150 : 132 }, { ...COL.pos, w: 66 }, ht, COL.age, { ...COL.score, w: 68 }, { ...COL.score2, w: 74 }, ...nba.map(c => ({ ...c, w: 112 })), { ...gap, w: n ? 78 : 64 }, COL.star, COL.bust, ...(full ? [...bpm, ...stat, min] : [])];
