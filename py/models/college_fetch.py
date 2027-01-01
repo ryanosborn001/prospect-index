@@ -10,7 +10,7 @@ careers.json: id -> {bio:{ht,wt,dob,cls}, seasons:{season:{teams:[ids], stats:{.
 import json, os, sys, time, urllib.error, urllib.request, datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from college_common import CACHE, P, class_list
+from college_common import CACHE, P, class_list, undrafted
 UA = {"User-Agent": "Mozilla/5.0 (compatible; stats-script)"}
 CORE = "http://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball"
 SITE = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball"
@@ -55,7 +55,7 @@ def career(pid):
 
 def careers():
     f = os.path.join(CACHE, "careers.json"); C = json.load(open(f)) if os.path.exists(f) else {}
-    todo = sorted({r["id"] for r in class_list() if r["id"] and r["id"].isdigit()} - set(C)); t0 = time.time()
+    todo = sorted({r["id"] for r in class_list() + undrafted() if r["id"] and r["id"].isdigit()} - set(C)); t0 = time.time()
     print(len(todo), "players to fetch", flush=True)
     with ThreadPoolExecutor(6) as ex:
         for i in range(0, len(todo), 60):

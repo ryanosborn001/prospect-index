@@ -16,7 +16,7 @@ if not R: sys.exit("R was not found. Install R 4.5 or later, then run this again
 py = lambda *a: [sys.executable, *a]
 STEPS = [("New games", py("py/fetch.py", "2027")), ("Plays", py("py/parse.py", "2027")), ("College stats", py("py/features.py", "2027")), ("Net points", py("py/netpts.py", "2027")),
          ("Board", [R, "R/build.R"]), ("Player games", py("py/models/college_pgames.py", "2027")), ("Model stats", py("py/models/college_features.py")),
-         ("NBA rosters", py("py/nba_rosters.py")), ("Score", [R, "R/score_model.R"]), ("DARKO Score", [R, "R/models/darko_score.R"]), ("Profile extras", py("py/extras.py")), ("Schools", py("py/make_schools.py")), ("Overseas", py("py/intl.py")), ("Overseas Scores", [R, "R/models/intl_score.R"])]
+         ("NBA rosters", py("py/nba_rosters.py")), ("Score", [R, "R/score_model.R"]), ("RAPM Score", [R, "R/models/rapm_score.R"]), ("Profile extras", py("py/extras.py")), ("Schools", py("py/make_schools.py")), ("Overseas", py("py/intl.py")), ("Overseas Scores", [R, "R/models/intl_score.R"])]
 PAGES = ["real", "shots", "compare", "lottery"]
 
 

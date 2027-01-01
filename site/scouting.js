@@ -102,13 +102,13 @@ window.DRAFTKIT = { LIMIT, field, draw, odds, sixty, owners, ASOF, save, load, r
 /* ---------- _statkit ---------- */
 (function () {
 // Shared by the Table, Similar and Model lab pages: stat definitions, percentiles, shrinkage, ridge regression.
-// The Score's target is best three-year DARKO DPM. Its inputs, class weights, height rule and replacement level come from score.js (meta.rule, meta.r3_repl);
+// The Score's target is peak three-year NBA RAPM. Its inputs, class weights, height rule and replacement level come from score.js (meta.rule, meta.r3_repl);
 // the 100-minute floor and small-sample rule repeat R/score_model.R: change those in both places.
 const RULE = ((window.SCORE || {}).meta || {}).rule || { inputs: ["bpm_aa", "dbpm", "age", "mpg", "ht", "usg", "tpar", "ft_pct"], until: 2026.7, years: 5, ht: .6 };
 const MIN_MIN = 100, K_MIN = 250, HT_KEEP = RULE.ht, THIS = 2027, INPUTS = RULE.inputs.map(k => k === "ht" ? "hin" : k);
 // k: [label, group, direction (1 high is good, -1 low is good, 0 style), decimals, unit, definition, attempts it rests on]
 const RAW = {
-  score: ["Score", "Impact", 1, 1, "", "Projected best three-year DARKO DPM, 0 to 100. Past classes scored out of sample."], r3: ["3-yr DPM", "Impact", 1, 2, "+", "Projected best three-year DARKO DPM, points per 100 possessions."], r3o: ["Proj. off. RAPM", "Impact", 1, 2, "+", "Offensive part of projected RAPM."], r3d: ["Proj. def. RAPM", "Impact", 1, 2, "+", "Defensive part of projected RAPM."],
+  score: ["Score", "Impact", 1, 1, "", "Projected peak three-year NBA RAPM, 0 to 100. Past classes scored out of sample."], r3: ["3-yr RAPM", "Impact", 1, 2, "+", "Projected peak three-year NBA RAPM, points per 100 possessions."], r3o: ["Proj. off. RAPM", "Impact", 1, 2, "+", "Offensive part of projected RAPM."], r3d: ["Proj. def. RAPM", "Impact", 1, 2, "+", "Defensive part of projected RAPM."],
   bpm: ["BPM", "Impact", 1, 1, "+", "Points per 100 possessions above an average Division I player, schedule-adjusted."], obpm: ["OBPM", "Impact", 1, 1, "+", "Offensive part of BPM, schedule-adjusted."], dbpm: ["DBPM", "Impact", 1, 1, "+", "Defensive part of BPM."],
   bpm_aa: ["Age-adj. BPM", "Impact", 1, 1, "+", "BPM moved to age 22 from age on draft night."], min: ["Minutes", "Impact", 0, 0, "", "Season minutes against Division I teams."], mpg: ["MPG", "Impact", 1, 1, "", "Minutes per game."], min_share: ["Min. share", "Impact", 1, 0, "%", "Share of team minutes in games played."],
   net: ["Net pts", "Net points", 1, 1, "+", "Share of team scoring margin per 100 possessions, adjusted for schedule."], net_aa: ["Age-adj. net", "Net points", 1, 1, "+", "Net points per 100 moved to age 22 from age on draft night."], onet: ["Off. net", "Net points", 1, 1, "+", "Offensive part of net points."], dnet: ["Def. net", "Net points", 1, 1, "+", "Defensive part of net points."],
@@ -122,7 +122,7 @@ const RAW = {
   ast_pct: ["AST%", "Playmaking", 1, 1, "%", "Share of teammates' makes assisted while on court."], ast40: ["Ast/40", "Playmaking", 1, 1, "", "Assists per 40 minutes."], tov_pct: ["TOV%", "Playmaking", -1, 1, "%", "Turnovers per 100 plays. Low is good."], a2t: ["AST:TOV%", "Playmaking", 1, 2, "", "AST% divided by TOV%."],
   oreb_pct: ["OREB%", "Rebounding and defence", 1, 1, "%", "Share of available offensive rebounds."], dreb_pct: ["DREB%", "Rebounding and defence", 1, 1, "%", "Share of available defensive rebounds."], reb40: ["Reb/40", "Rebounding and defence", 1, 1, "", "Rebounds per 40 minutes."],
   stl_pct: ["STL%", "Rebounding and defence", 1, 1, "%", "Steals per 100 opponent possessions."], blk_pct: ["BLK%", "Rebounding and defence", 1, 1, "%", "Share of opponent twos blocked."], stl40: ["Stl/40", "Rebounding and defence", 1, 1, "", "Steals per 40 minutes."], blk40: ["Blk/40", "Rebounding and defence", 1, 1, "", "Blocks per 40 minutes."], pf40: ["Fouls/40", "Rebounding and defence", -1, 1, "", "Fouls per 40 minutes. Low is good."],
-  pick: ["Pick", "NBA result", 0, 0, "", "Draft pick."], ar3: ["Best DPM", "NBA result", 1, 2, "+", "Best three-year DARKO DPM so far. Low minutes: topped up with replacement level."]
+  pick: ["Pick", "NBA result", 0, 0, "", "Draft pick."], ar3: ["Peak RAPM", "NBA result", 1, 2, "+", "Peak three-year NBA RAPM so far. Low minutes: topped up with replacement level."]
 };
 if (!Object.values((window.SCORE || {}).p27 || {}).some(p => p.r3o != null)) { delete RAW.r3o; delete RAW.r3d; }   // only when offence and defence are fitted apart
 const STATS = {}; for (const k in RAW) { const [l, g, dir, d, u, t, att] = RAW[k]; STATS[k] = { k, l, g, dir, d, u, t, att }; }
@@ -256,9 +256,9 @@ function groups() {
       fact("Position", p => p.pos, v => K.esc(v)), fact("Height", p => p.ht, v => K.esc(v)), fact("Age", p => p.age, (v, p) => K.ageOf(p), "Age on draft night."), fact("Class", p => p.cls, v => `<span class="tx">${K.esc(v)}</span>`),
       fact("Minutes", p => p.min, v => v.toLocaleString(), "Minutes against Division I teams this season.", p => p.g ? `${p.g} game${p.g === 1 ? "" : "s"}` : ""), fact("Minutes per game", p => p.mpg, v => K.fx(v))]],
     ["Projections", [
-      { k: "score", l: "Score", t: "Preliminary. Projected best three-year DARKO DPM, 0 to 100, from stats, age and height.", dir: 1, get: p => p.score, h: K.sc, proj: "score" },
-      fact("bScore", p => p.score2, v => K.sc(v), "Preliminary. The Score with the big board added."), fact("Star chance", p => p.star2, v => v + "%", "Best three-year DPM of +2 or better, by the bScore."), fact("Bust chance", p => p.bust2, v => v + "%", "Best three-year DPM below −1, by the bScore."),
-      ...(K.R3 ? [fact("Projected 3-year DPM", p => p.r3, v => sg(v), "Best three consecutive NBA seasons: points per 100 possessions against an average NBA player. The number behind the Score.", p => p.r3o == null || p.r3d == null ? "" : `off. ${sg(p.r3o)}, def. ${sg(p.r3d)}`)] : [])]],
+      { k: "score", l: "Score", t: "Projected peak three-year NBA RAPM, 0 to 100, from stats, age and height.", dir: 1, get: p => p.score, h: K.sc, proj: "score" },
+      fact("bScore", p => p.score2, v => K.sc(v), "The Score with the big board added."), fact("Star chance", p => p.star2, v => v + "%", "Peak three-year RAPM of +2 or better, by the bScore."), fact("Bust chance", p => p.bust2, v => v + "%", "Peak three-year RAPM below −2, by the bScore."),
+      ...(K.R3 ? [fact("Projected 3-year RAPM", p => p.r3, v => sg(v), "His best three NBA seasons in a row: points per 100 possessions against an average NBA player, after accounting for team-mates and opponents. The number behind the Score.", p => p.r3o == null || p.r3d == null ? "" : `off. ${sg(p.r3o)}, def. ${sg(p.r3d)}`)] : [])]],
     ["All-round", [
       { k: "bpm", l: "BPM", t: "Box Plus/Minus: points per 100 possessions above an average Division I player, schedule-adjusted. Padded by 250 minutes towards what players on teams that good, with those minutes a game, average.", dir: 1, get: p => p.bpm_p, h: v => sg(v), test: "bpm" },
       fact("Offence", p => p.obpm_p, v => sg(v), "Offensive part of BPM."), fact("Defence", p => p.dbpm_p, v => sg(v), "Defensive part of BPM."),

@@ -47,9 +47,9 @@ function groups() {
       fact("Position", p => p.pos, v => K.esc(v)), fact("Height", p => p.ht, v => K.esc(v)), fact("Age", p => p.age, (v, p) => K.ageOf(p), "Age on draft night."), fact("Class", p => p.cls, v => `<span class="tx">${K.esc(v)}</span>`),
       fact("Minutes", p => p.min, v => v.toLocaleString(), "Minutes against Division I teams this season.", p => p.g ? `${p.g} game${p.g === 1 ? "" : "s"}` : ""), fact("Minutes per game", p => p.mpg, v => K.fx(v))]],
     ["Projections", [
-      { k: "score", l: "Score", t: "Preliminary. Projected best three-year DARKO DPM, 0 to 100, from stats, age and height.", dir: 1, get: p => p.score, h: K.sc, proj: "score" },
-      fact("bScore", p => p.score2, v => K.sc(v), "Preliminary. The Score with the big board added."), fact("Star chance", p => p.star2, v => v + "%", "Best three-year DPM of +2 or better, by the bScore."), fact("Bust chance", p => p.bust2, v => v + "%", "Best three-year DPM below −1, by the bScore."),
-      ...(K.R3 ? [fact("Projected 3-year DPM", p => p.r3, v => sg(v), "Best three consecutive NBA seasons: points per 100 possessions against an average NBA player. The number behind the Score.", p => p.r3o == null || p.r3d == null ? "" : `off. ${sg(p.r3o)}, def. ${sg(p.r3d)}`)] : [])]],
+      { k: "score", l: "Score", t: "Projected peak three-year NBA RAPM, 0 to 100, from stats, age and height.", dir: 1, get: p => p.score, h: K.sc, proj: "score" },
+      fact("bScore", p => p.score2, v => K.sc(v), "The Score with the big board added."), fact("Star chance", p => p.star2, v => v + "%", "Peak three-year RAPM of +2 or better, by the bScore."), fact("Bust chance", p => p.bust2, v => v + "%", "Peak three-year RAPM below −2, by the bScore."),
+      ...(K.R3 ? [fact("Projected 3-year RAPM", p => p.r3, v => sg(v), "His best three NBA seasons in a row: points per 100 possessions against an average NBA player, after accounting for team-mates and opponents. The number behind the Score.", p => p.r3o == null || p.r3d == null ? "" : `off. ${sg(p.r3o)}, def. ${sg(p.r3d)}`)] : [])]],
     ["All-round", [
       { k: "bpm", l: "BPM", t: "Box Plus/Minus: points per 100 possessions above an average Division I player, schedule-adjusted. Padded by 250 minutes towards what players on teams that good, with those minutes a game, average.", dir: 1, get: p => p.bpm_p, h: v => sg(v), test: "bpm" },
       fact("Offence", p => p.obpm_p, v => sg(v), "Offensive part of BPM."), fact("Defence", p => p.dbpm_p, v => sg(v), "Defensive part of BPM."),

@@ -19,7 +19,7 @@ from college_pgames import CTX, PB
 from college_dict import D, AGE_ADJ, HT_ADJ, finish_dictionary
 import datetime as dt
 
-TODAY_ROWS = class_list()
+TODAY_ROWS = class_list() + (undrafted() if os.environ.get("PI_UNDRAFTED") else [])      # PI_UNDRAFTED=1 also makes the undrafted players' files (several minutes, past seasons only, so the daily update leaves it out). They do not touch the reference lines
 CAREER = json.load(open(os.path.join(CACHE, "careers.json")))
 TEAMS = json.load(open(P("data", "teams.json")))
 NUM = CNT + ["t_" + k for k in CNT] + ["o_" + k for k in CNT] + PB
@@ -304,6 +304,7 @@ def player(S, pid, info):
 def body(info):
     b = (CAREER.get(info["id"]) or {}).get("bio", {}); ro = ROSTER.get(info["id"], {}) if info["draft"] == THIS else {}; r = {}
     age = info["age"]
+    if info.get("und") and b.get("dob"): info["dob"] = b["dob"]
     if info["dob"]: age = (dt.date.fromisoformat(DRAFT_DATE[info["draft"]]) - dt.date.fromisoformat(info["dob"])).days / 365.25
     ht = b.get("ht") or ro.get("ht"); wt = b.get("wt") or ro.get("wt"); ht = ht if ht and ht > 60 else None; wt = wt if wt and wt > 120 else None
     cls = b.get("cls") or info["cls"] or ro.get("cls")
@@ -346,13 +347,13 @@ def main():
     def build(get):
         out = []
         for i in TODAY_ROWS:
-            S = get(i["season"]); r = {"id": i["id"] or f"none-{i['draft']}", "draft": i["draft"], "season": i["season"], "name": i["name"]}; r.update(body(i))
+            S = get(i["season"]); r = {"id": i["id"] or f"none-{i['draft']}", "draft": i["draft"], "season": i["season"], "name": i["name"], "und": i.get("und", 0)}; r.update(body(i))
             if S and i["id"] in S.A and S.A[i["id"]]["min"] > 0: r.update(player(S, i["id"], i)); r["tm"] = S.meta[i["id"]][1]; r["team"] = (TEAMS.get(r["tm"]) or {}).get("short")
             out.append(r)
         return out
     full = build(SEASONS.get)
     # ---- typical value for an age, a class and a height, among draftees' full seasons (weighted by minutes)
-    dr = [r for r in full if r["draft"] < THIS and (r.get("min") or 0) >= 300]; wt = lambda r: r["min"] / (r["min"] + 250)
+    dr = [r for r in full if r["draft"] < THIS and not r["und"] and (r.get("min") or 0) >= 300]; wt = lambda r: r["min"] / (r["min"] + 250)
     fitl = lambda k, v: (lambda q: ols([[r[v]] for r in q], [r[k] for r in q], [wt(r) for r in q]))([r for r in dr if r.get(k) is not None and r.get(v) is not None])
     AG = {k: fitl(k, "age") for k in AGE_ADJ}; HT = {k: fitl(k, "ht_col") for k in HT_ADJ}; WL = fitl("wt", "ht_col")
     ca = {c: mean([r["age"] for r in dr if r["cls"] == c]) for c in (1, 2, 3, 4)}
@@ -381,14 +382,14 @@ def main():
                 r["usg_x_ts"] = f * (r["usg"] - Z["usg"][0]) * (r["ts"] - Z["ts"][0]); r["bpm_x_sos"] = r["bpm"] * f * ((r["sos"] or 0) + 10) / 10
         return rows
     second(full); cols = finish_dictionary(os.path.join(OUT, f"college_dictionary{TAG}.csv"))
-    miss = sorted({k for r in full for k in r} - set(cols)); dead = [c for c in cols if all(r.get(c) is None for r in full)]
+    miss = sorted({k for r in full for k in r} - set(cols) - {"und"}); dead = [c for c in cols if all(r.get(c) is None for r in full)]
     if miss or dead: print("NOT IN DICTIONARY:", miss, "| NEVER FILLED:", dead)
-    write(os.path.join(OUT, f"college_features{TAG}.csv"), full, cols); print("full table:", len(full), "rows,", len(cols), "columns", flush=True)
+    write(os.path.join(OUT, f"college_features{TAG}.csv"), [r for r in full if not r["und"]], cols); U = [r for r in full if r["und"]]; U and write(os.path.join(OUT, "college_undrafted.csv"), U, cols); print("full table:", len(full), "rows,", len(cols), "columns", flush=True)
     E = {}
     for s in sorted(need):
         if s < THIS: E[s] = Season(s, need[s], f"{s - 1}-12-23"); print("early", s, len(E[s].A), flush=True)
     early = [r for r in second(build(E.get)) if r["draft"] < THIS]
-    write(os.path.join(OUT, f"college_features{TAG}_early.csv"), early, cols); print("early table:", len(early), "rows", flush=True)
+    write(os.path.join(OUT, f"college_features{TAG}_early.csv"), [r for r in early if not r["und"]], cols); U and write(os.path.join(OUT, "college_undrafted_early.csv"), [r for r in early if r["und"]], cols); print("early table:", len(early), "rows", flush=True)
 
 
 if __name__ == "__main__": main()

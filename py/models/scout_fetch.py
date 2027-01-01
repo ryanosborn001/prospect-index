@@ -1,4 +1,4 @@
-"""Scouting data for past classes from ESPN's public draft feed (max 6 requests at once), for the DARKO Score tests.
+"""Scouting data for past classes from ESPN's public draft feed (max 6 requests at once), for the Score.
 
   python py/models/scout_fetch.py     -> data/scouting/board_<year>.json   pre-draft big-board rank, height, weight, wingspan, reach (2016-2026)
                                          data/scouting/recruits.json high-school rank and grade of each pick and this year's prospects

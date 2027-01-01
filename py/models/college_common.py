@@ -3,7 +3,7 @@ import csv, json, os
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 P = lambda *a: os.path.join(ROOT, *a)
 OUT = P("data", "models"); CACHE = os.path.join(OUT, "college_cache")
-FIRST = int(os.environ.get("PI_FIRST", 2016))      # PI_FIRST=2013 adds older classes, for the DARKO Score tests; the site uses 2016 on
+FIRST = int(os.environ.get("PI_FIRST", 2016))      # PI_FIRST=2013 adds older classes, for the Score tests; the site uses 2016 on
 TAG = "" if FIRST == 2016 else "_long"              # and those tables get their own files
 YEARS = list(range(FIRST, 2027)); THIS = 2027
 DRAFT_DATE = {2013: "2013-06-27", 2014: "2014-06-26", 2015: "2015-06-25", 2016: "2016-06-23", 2017: "2017-06-22", 2018: "2018-06-21", 2019: "2019-06-20", 2020: "2020-11-18", 2021: "2021-07-29",
@@ -16,6 +16,12 @@ LAST = {(2014, "P.J. Hairston"): 2013, (2018, "De'Anthony Melton"): 2017, (2019,
 def inches(s):
     try: a, b = s.split("-"); return 12 * int(a) + float(b)
     except Exception: return None
+
+
+def undrafted():
+    f = P("data", "models", "undrafted.csv")      # py/models/undrafted.py: college players who were never drafted
+    return [{"id": r["id"], "name": r["name"], "draft": int(r["season"]), "season": int(r["season"]), "dob": None, "age": None, "ht": None, "school_id": None, "cls": None, "und": 1}
+            for r in csv.DictReader(open(f, encoding="utf-8"))] if os.path.exists(f) and not TAG else []
 
 
 def class_list():

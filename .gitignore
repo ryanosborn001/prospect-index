@@ -22,8 +22,10 @@ data/models/*
 !data/models/college_*.csv
 !data/models/college_cache/
 data/models/college_cache/raw/
-!data/models/darko3_targets*.csv
-!data/models/darko_score_prelim.csv
+!data/models/peak_rapm.csv
+!data/models/score_past.csv
+!data/models/pick_list.csv
+!data/models/undrafted.csv
 !data/models/rapm3_targets.csv
 !data/models/nba_picks.csv
 !data/intl/
