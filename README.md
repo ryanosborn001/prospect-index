@@ -32,7 +32,7 @@ Both project the same thing: a player's **peak three-year NBA RAPM**: his best t
 
 ## What's on the site
 
-- **Mock draft:** current standings or a random lottery (the new 3-2-1 lottery, with every traded pick going to the team that owns it), one or two rounds, for one team or all of them. The other teams pick by the big board, the Score, the bScore or your own board. A finished draft saves as an image to share.
+- **Mock draft:** current standings or a random lottery (the new 3-2-1 lottery, with every traded pick going to the team that owns it), one or two rounds, for one team or all of them. The other teams pick by the big board, the Score, the bScore or your own board. Skill buttons (shooters, initiators, finishers, defenders, rim protectors, rebounders) narrow the list to who is good at what a team needs, one skill or several at once. A finished draft saves as an image to share.
 - **Prospects:** the whole class in one table, simple or detailed. Each player has a page with his Score, range, star and bust chances, strengths and weaknesses, shot chart, game log and the past picks most like him. Two to four players can be compared side by side.
 - **Past drafts:** every college pick since 2016 and 97 overseas picks, with the Score each would have had on draft night and what he became. **The Score against the draft** shows each class three ways: who teams took, who the Score liked, and who has been best so far, with its biggest right and wrong calls.
 - **My board:** your own ranking with tiers, by dragging. Saved in your browser, or to your account if you sign in with Google, and it can be used in the mock draft or saved as a framed poster.

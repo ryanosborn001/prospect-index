@@ -633,10 +633,30 @@
   ["pointerover", "pointerdown", "focusin"].forEach(n => document.addEventListener(n, e => { const a = e.target.closest("[data-warm]"); if (a) warm(byAddr.get(a.dataset.warm)); }));
 
   // ---------------- the mock draft (mock.js): the players as it needs them, and My board, which both share
+  // what each player is good at, for the skill buttons: the best of this year's class at each, by the same few stats for everyone. Accuracy is pulled to the average on few attempts
+  const SKILL = (() => {
+    const inch = h => h ? h.split("-").reduce((a, b) => a * 12 + +b, 0) : 0, grp = p => { const t = p.pos || "", h = inch(p.ht); return /C/.test(t) || (/F/.test(t) && !/SF/.test(t) && h >= 82) ? "B" : /F/.test(t) || h >= 79 ? "F" : "G"; };
+    const line = p => { const X = abroad(p), f = { p, g: grp(p), h: inch(p.ht || X && X.ht) }; let m = 0, a = 0, fm = 0, fa = 0;
+      if (X) { const L = (X.s || []).filter(s => /^(domestic|europe)$/.test(s.comp) && s.season === X.s[0].season && s.min && s.p40), T = L.reduce((t, s) => t + s.min, 0); if (T < M.small) return null;
+        const w = k => { let n = 0, v = 0; L.forEach(s => { const x = k(s); if (x != null) { n += s.min; v += x * s.min; } }); return n ? v / n : null; }, or = (k, b, by) => w(s => s.adv && s.adv[k] != null ? s.adv[k] : s.p40[b] == null ? null : s.p40[b] * by);
+        L.forEach(s => { const n = s.n || {}; if (n.p3) { m += n.p3[0]; a += n.p3[1]; } if (n.ft) { fm += n.ft[0]; fa += n.ft[1]; } });
+        Object.assign(f, { vol: a / T * 53, ast: or("ast", "ast", 4), usg: w(s => s.adv && s.adv.usg), tov: w(s => s.sh && s.sh.tovp), stl: or("stl", "stl", 1.25), blk: or("blk", "blk", 2.5), orb: or("oreb", "oreb", 2.6), drb: or("dreb", "dreb", 2.6) });
+      } else { if (p.min == null || p.min < M.small) return null; const e = (window.EXTRA || {})[p.id] || {}, t = e.att || {}, l = e.last;
+        if (t.tp) { m += t.tp[0]; a += t.tp[1]; } if (t.ft) { fm += t.ft[0]; fa += t.ft[1]; } if (l && l.s && l.s.tp_pct != null && l.s.tpa100) { const n = l.s.tpa100 * l.min * .0185; m += n * l.s.tp_pct / 100; a += n; }
+        const r = (p.rim_rate || 0) * p.min * (p.usg || 0), K0 = 384000;
+        Object.assign(f, { vol: p.tpa100, ast: p.ast_pct, usg: p.usg, own: p.unast_pct, tov: p.tov_pct, stl: p.stl_pct, blk: p.blk_pct, orb: p.oreb_pct, drb: p.dreb_pct, dbpm: p.dbpm, dunk: p.dunk40, rimv: (p.rim_rate || 0) * (p.usg || 0), rim: ((p.rim_pct || 64) * r + 64 * K0) / (r + K0) }); }
+      f.tp = (m + .335 * 120) / (a + 120) * 100; f.ft = (fm + .72 * 40) / (fa + 40) * 100; return f; };
+    const A = P.map(line).filter(Boolean), C = A.filter(f => !abroad(f.p)), out = new Map(P.map(p => [p, []]));
+    const z = (L, k) => { const v = L.map(f => f[k]).filter(x => x != null), mu = v.reduce((a, b) => a + b, 0) / v.length, sd = Math.sqrt(v.reduce((a, b) => a + (b - mu) ** 2, 0) / v.length) || 1; return f => f[k] == null ? 0 : (f[k] - mu) / sd; };
+    // the cut is set among the college players; overseas players meet it or do not
+    const pick = (name, L, share, w, ok = () => true) => { const col = C.filter(f => L.includes(f)); if (col.length < 4) return; const Z = Object.entries(w).map(([k, v]) => [z(col, k), v]), v = f => Z.reduce((t, [q, x]) => t + q(f) * x, 0), cut = col.map(v).sort((a, b) => b - a)[Math.round(col.length * share) - 1]; L.forEach(f => { if (v(f) >= cut && ok(f)) out.get(f.p).push(name); }); };
+    pick("shoot", A, .3, { tp: 1, vol: .8, ft: .3 }, f => f.tp >= 32.5 && f.vol >= 4); pick("init", A, .3, { ast: 1, usg: .45, own: .35, tov: -.3 }); pick("fin", A, .25, { rim: 1, rimv: .8, dunk: .3 }, f => f.rim != null);
+    ["G", "F", "B"].forEach(g => pick("def", A.filter(f => f.g === g), .3, { dbpm: 1, stl: .5, blk: .35 })); pick("prot", A, .2, { blk: 1 }, f => f.h >= 79); pick("reb", A, .25, { orb: 1, drb: 1 });
+    return out; })();
   const moveTo = (k, to) => { const at = MY.order.indexOf(k); to = Math.max(0, Math.min(MY.order.length - 1, to)); if (at < 0 || at === to) return; const S = seqOf().filter(x => x !== k); S.splice(S.indexOf(MY.order[to]) + (to > at ? 1 : 0), 0, k); saveSeq(S); };
   window.MAKEMOCK({ teams: window.TEAMS.teams, standings: window.SCOUT.lottery.teams, mine: () => MY.order.map(k => byKey[k].rank), move: (id, to) => moveTo(P.find(p => p.rank === id).name, to),
     players: P.slice().sort((a, b) => a.rank - b.rank).map(p => { const X = abroad(p);
-      return { id: p.rank, rank: p.rank, name: p.name, school: p.school, pos: p.pos === "–" ? "" : p.pos, ht: p.ht || X && X.ht || null, age: p.age ?? null, cls: p.cls, role: p.role, photo: face(p)[0] || null, ...basics(p), score: p.score == null ? null : Math.round(p.score), bscore: p.score2 == null ? null : Math.round(p.score2) }; }) });
+      return { id: p.rank, rank: p.rank, name: p.name, school: p.school, pos: p.pos === "–" ? "" : p.pos, ht: p.ht || X && X.ht || null, age: p.age ?? null, cls: p.cls, role: p.role, sk: SKILL.get(p), photo: face(p)[0] || null, ...basics(p), score: p.score == null ? null : Math.round(p.score), bscore: p.score2 == null ? null : Math.round(p.score2) }; }) });
 
   // ---------------- the Score against the real draft, class by class (past.js)
   const PR = window.MAKEPAST({ PAST: OLD, esc, sg, face });
